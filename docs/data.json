@@ -1,9 +1,8 @@
 {
- "generated_at": "2026-12-01T22:50:23+00:00",
+ "generated_at": "2026-12-01T22:55:43+00:00",
  "season": 2027,
  "sources": {
   "kalshi_markets": 10,
-  "polymarket_games": 0,
   "odds_api": false,
   "odds_api_requests_left": null
  },
@@ -37,23 +36,23 @@
     "road_rec": "3-7"
    },
    "model": {
-    "spread": -4.1,
-    "p_home": 0.632,
+    "spread": -3.6,
+    "p_home": 0.619,
     "parts": {
      "rating": 2.44,
      "home_court": 2.3,
      "rest": -0.5,
-     "injuries": -0.18
+     "injuries": -0.6
     }
    },
    "books": {
-    "Draft Kings": -2.5
+    "DraftKings": -2.5
    },
    "markets": {
     "Kalshi": -1.9
    },
    "probs": {
-    "Draft Kings": 0.562
+    "DraftKings": 0.562
    },
    "total": 235.5,
    "h2h": [
@@ -76,8 +75,7 @@
     "away": [
      "Tyrese Haliburton: out (hamstring)",
      "Johnny Furphy: out (knee)",
-     "Ben Sheppard: out (knee)",
-     "T.J. McConnell: questionable (hamstring)"
+     "Ben Sheppard: out (knee)"
     ]
    },
    "edges": {
@@ -98,7 +96,6 @@
       "Playing on the road",
       "Weaker team on season margin (-2.7 vs -0.3)",
       "Averaging -4.6 points margin over last 10",
-      "Short-handed: Tyrese Haliburton, Johnny Furphy, Ben Sheppard",
       "Struggles on the road (3-7)"
      ]
     }
@@ -178,8 +175,7 @@
       "Strong at home (8-3)"
      ],
      "dis": [
-      "Weaker team on season margin (+0.5 vs +5.6)",
-      "Short-handed: Dean Wade, Jaylen Brown, Ariel Hukporti"
+      "Weaker team on season margin (+0.5 vs +5.6)"
      ]
     },
     "away": {
@@ -215,20 +211,20 @@
     "road_rec": "8-3"
    },
    "model": {
-    "spread": -4.1,
-    "p_home": 0.634,
+    "spread": -4.4,
+    "p_home": 0.644,
     "parts": {
      "rating": -1.14,
      "home_court": 2.3,
      "rest": 0.0,
-     "injuries": 2.96
+     "injuries": 3.28
     }
    },
    "books": {
     "DraftKings": -3.5
    },
    "markets": {
-    "Kalshi": -4.0
+    "Kalshi": -2.4
    },
    "probs": {
     "DraftKings": 0.605
@@ -245,10 +241,7 @@
     "away": 2
    },
    "injuries": {
-    "home": [
-     "Pelle Larsson: questionable (hip)",
-     "Giannis Antetokounmpo: probable (lower leg)"
-    ],
+    "home": [],
     "away": [
      "Jock Landale: out (toe)",
      "Asa Newell: out (toe)",
@@ -262,7 +255,8 @@
     "home": {
      "adv": [
       "Playing at home",
-      "Averaging +8.0 points margin over last 10"
+      "Averaging +8.0 points margin over last 10",
+      "Healthier than the opponent"
      ],
      "dis": []
     },
@@ -316,7 +310,7 @@
    "probs": {
     "DraftKings": 0.266
    },
-   "total": 221.5,
+   "total": 220.5,
    "h2h": [
     "Knicks 135\u2013105 over Bulls (Nov 4, 2026)",
     "Knicks 133\u2013127 over Bulls (Oct 28, 2026)",
@@ -392,13 +386,13 @@
     }
    },
    "books": {
-    "DraftKings": -6.5
+    "DraftKings": -5.5
    },
    "markets": {
     "Kalshi": -6.0
    },
    "probs": {
-    "DraftKings": 0.668
+    "DraftKings": 0.657
    },
    "total": 214.5,
    "h2h": [
@@ -463,13 +457,13 @@
     "road_rec": "0-10"
    },
    "model": {
-    "spread": -7.6,
-    "p_home": 0.736,
+    "spread": -7.3,
+    "p_home": 0.729,
     "parts": {
      "rating": 4.28,
      "home_court": 2.3,
      "rest": 0.0,
-     "injuries": 1.0
+     "injuries": 0.75
     }
    },
    "books": {
@@ -517,7 +511,6 @@
       "Playing on the road",
       "Weaker team on season margin (-4.6 vs -0.3)",
       "Averaging -9.4 points margin over last 10",
-      "Short-handed: Yanic Konan Niederhauser, Bradley Beal, Jordan Miller",
       "Struggles on the road (0-10)"
      ]
     }
@@ -544,13 +537,13 @@
     "road_rec": "2-7"
    },
    "model": {
-    "spread": -4.0,
-    "p_home": 0.631,
+    "spread": -4.5,
+    "p_home": 0.646,
     "parts": {
      "rating": 2.72,
      "home_court": 2.3,
      "rest": 0.0,
-     "injuries": -1.02
+     "injuries": -0.52
     }
    },
    "books": {
@@ -606,7 +599,6 @@
      "dis": [
       "Playing on the road",
       "Weaker team on season margin (-3.9 vs -1.2)",
-      "Short-handed: Svi Mykhailiuk, Lauri Markkanen, Jaren Jackson Jr.",
       "Struggles on the road (2-7)"
      ]
     }
@@ -646,7 +638,7 @@
     "DraftKings": -2.5
    },
    "markets": {
-    "Kalshi": -2.5
+    "Kalshi": -2.4
    },
    "probs": {
     "DraftKings": 0.551
@@ -722,13 +714,13 @@
     "road_rec": "10-1"
    },
    "model": {
-    "spread": -0.3,
-    "p_home": 0.511,
+    "spread": -0.1,
+    "p_home": 0.503,
     "parts": {
      "rating": -2.29,
      "home_court": 2.3,
      "rest": -0.5,
-     "injuries": 0.82
+     "injuries": 0.57
     }
    },
    "books": {},
@@ -807,13 +799,13 @@
     "road_rec": "6-4"
    },
    "model": {
-    "spread": -2.7,
-    "p_home": 0.59,
+    "spread": -3.0,
+    "p_home": 0.598,
     "parts": {
      "rating": 0.81,
      "home_court": 2.3,
      "rest": 0.5,
-     "injuries": -0.88
+     "injuries": -0.62
     }
    },
    "books": {},
@@ -848,9 +840,7 @@
       "3 days off before this game",
       "Strong at home (8-3)"
      ],
-     "dis": [
-      "Short-handed: Dean Wade, Jaylen Brown, Ariel Hukporti"
-     ]
+     "dis": []
     },
     "away": {
      "adv": [],
@@ -881,13 +871,13 @@
     "road_rec": "1-7"
    },
    "model": {
-    "spread": -12.7,
-    "p_home": 0.856,
+    "spread": -12.5,
+    "p_home": 0.851,
     "parts": {
      "rating": 9.43,
      "home_court": 2.3,
      "rest": 0.0,
-     "injuries": 1.0
+     "injuries": 0.75
     }
    },
    "books": {},
@@ -1111,12 +1101,12 @@
    },
    "model": {
     "spread": 6.4,
-    "p_home": 0.296,
+    "p_home": 0.297,
     "parts": {
      "rating": -7.5,
      "home_court": 2.3,
      "rest": 0.0,
-     "injuries": -1.23
+     "injuries": -1.2
     }
    },
    "books": {},
@@ -1136,9 +1126,9 @@
    "injuries": {
     "home": [
      "Dejounte Murray: out (ankle)",
-     "Yves Missi: questionable (knee)",
      "Bennedict Mathurin: questionable (foot)",
      "Herbert Jones: questionable (knee)",
+     "Yves Missi: day-to-day (knee)",
      "Julian Reese: day-to-day (knee)",
      "Trey Murphy III: probable (knee)"
     ],
@@ -1185,13 +1175,13 @@
     "road_rec": "4-8"
    },
    "model": {
-    "spread": -6.1,
-    "p_home": 0.694,
+    "spread": -6.6,
+    "p_home": 0.708,
     "parts": {
      "rating": 6.27,
      "home_court": 2.3,
      "rest": 0.0,
-     "injuries": -2.5
+     "injuries": -2.0
     }
    },
    "books": {},
@@ -1265,13 +1255,13 @@
     "road_rec": "3-7"
    },
    "model": {
-    "spread": -5.8,
-    "p_home": 0.687,
+    "spread": -5.7,
+    "p_home": 0.682,
     "parts": {
      "rating": 5.4,
      "home_court": 2.3,
      "rest": 0.0,
-     "injuries": -1.86
+     "injuries": -2.03
     }
    },
    "books": {},
@@ -1300,8 +1290,7 @@
     "away": [
      "Tyrese Haliburton: out (hamstring)",
      "Johnny Furphy: out (knee)",
-     "Ben Sheppard: out (knee)",
-     "T.J. McConnell: questionable (hamstring)"
+     "Ben Sheppard: out (knee)"
     ]
    },
    "edges": {
@@ -1324,7 +1313,6 @@
       "Playing on the road",
       "Weaker team on season margin (-2.7 vs +2.7)",
       "Averaging -4.6 points margin over last 10",
-      "Short-handed: Tyrese Haliburton, Johnny Furphy, Ben Sheppard",
       "Struggles on the road (3-7)"
      ]
     }
@@ -1351,13 +1339,13 @@
     "road_rec": "4-4"
    },
    "model": {
-    "spread": -6.4,
-    "p_home": 0.705,
+    "spread": -6.7,
+    "p_home": 0.712,
     "parts": {
      "rating": 5.92,
      "home_court": 2.3,
      "rest": -0.5,
-     "injuries": -1.27
+     "injuries": -1.02
     }
    },
    "books": {},
@@ -1479,7 +1467,6 @@
       "Playing on the road",
       "Weaker team on season margin (-8.0 vs -0.3)",
       "Averaging -12.5 points margin over last 10",
-      "Short-handed: Maxime Raynaud, Zach LaVine, Ben Simmons",
       "Struggles on the road (1-6)"
      ]
     }
@@ -1506,13 +1493,13 @@
     "road_rec": "6-2"
    },
    "model": {
-    "spread": 8.0,
-    "p_home": 0.252,
+    "spread": 7.8,
+    "p_home": 0.259,
     "parts": {
      "rating": -10.81,
      "home_court": 2.3,
      "rest": 0.0,
-     "injuries": 0.5
+     "injuries": 0.75
     }
    },
    "books": {},
@@ -1550,8 +1537,7 @@
      ],
      "dis": [
       "Weaker team on season margin (-4.6 vs +6.2)",
-      "Averaging -9.4 points margin over last 10",
-      "Short-handed: Yanic Konan Niederhauser, Bradley Beal, Jordan Miller"
+      "Averaging -9.4 points margin over last 10"
      ]
     },
     "away": {
@@ -1588,13 +1574,13 @@
     "road_rec": "4-7"
    },
    "model": {
-    "spread": -9.3,
-    "p_home": 0.781,
+    "spread": -9.4,
+    "p_home": 0.782,
     "parts": {
      "rating": 6.06,
      "home_court": 2.3,
      "rest": 0.0,
-     "injuries": 0.93
+     "injuries": 1.0
     }
    },
    "books": {},
@@ -1612,10 +1598,7 @@
     "away": 3
    },
    "injuries": {
-    "home": [
-     "Pelle Larsson: questionable (hip)",
-     "Giannis Antetokounmpo: probable (lower leg)"
-    ],
+    "home": [],
     "away": [
      "Tristan Vukcevic: out (hip)",
      "Justin Champagnie: out (foot)",
@@ -1639,8 +1622,7 @@
      "dis": [
       "Playing on the road",
       "Weaker team on season margin (-4.5 vs +1.5)",
-      "Averaging -8.5 points margin over last 10",
-      "Short-handed: Tristan Vukcevic, Justin Champagnie, Jamir Watkins"
+      "Averaging -8.5 points margin over last 10"
      ]
     }
    }
@@ -1806,7 +1788,6 @@
      "dis": [
       "Playing on the road",
       "Weaker team on season margin (-3.9 vs +4.4)",
-      "Short-handed: Svi Mykhailiuk, Lauri Markkanen, Jaren Jackson Jr.",
       "Struggles on the road (2-7)"
      ]
     }
