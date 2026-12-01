@@ -38,6 +38,9 @@ h2{margin:0;font-size:clamp(1.6rem,4.5vw,2.2rem);font-weight:400;line-height:1.1
 .stats div{padding:12px 12px 0 0}
 .stats small{display:block;color:var(--mute);font-size:.88rem}
 .stats b{font-size:1.9rem;font-weight:300;line-height:1.1}
+.probsrc{margin:6px 0 0;font-size:.95rem}
+.livebox{margin:14px 0 6px;padding:12px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;font-size:1.15rem}
+.livebox small{color:var(--mute);font-size:.92rem}
 .edge{margin:8px 0 4px;font-weight:500}
 .edge.none{color:var(--mute);font-weight:400}
 .ladder{overflow-x:auto;margin-top:8px}
@@ -72,21 +75,81 @@ footer p{margin:0 0 10px}
 <footer>
 <p>Spreads are for the home team, and a negative number means the home team is favored. The model gap is the model spread minus the average of all market lines.</p>
 <p>The model starts from each team’s average scoring margin (blended with its last 10 games), then adds home court, rest, and injuries. Injury impact is a rough estimate based on a player’s status and whether he leads his team in scoring, rebounds, or assists. The Kalshi spread is the point where the market’s chance of covering crosses 50%.</p>
-<p>Data from ESPN (schedule, DraftKings lines, injuries, standings) and Kalshi. Lines usually appear a day or less before tip-off, so later games may show the model alone. Gambling problem? Call 1-800-GAMBLER.</p>
+<p>Data from ESPN (schedule, DraftKings lines, injuries, standings) and Kalshi. Sportsbook lines and win chances refresh every 30 seconds straight from ESPN. Kalshi and the model refresh about every 5 minutes. Lines usually appear a day or less before tip-off, so later games may show the model alone. Gambling problem? Call 1-800-GAMBLER.</p>
 </footer>
 </main>
 <script>
 (function(){
-var data=null,sorted=false,box=document.getElementById('games'),btn=document.getElementById('sort');
+var RAW='https://raw.githubusercontent.com/noahjfortenberry-byte/nba-model/data/data.json';
+var ESPN='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard';
+var data=null,live={},liveAt=null,sorted=false,opened={},lastSig='';
+var box=document.getElementById('games'),btn=document.getElementById('sort');
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function avg(a){return a.reduce(function(x,y){return x+y},0)/a.length}
 function fmt(n){var v=Math.abs(n).toFixed(1);return n>0?"+"+v:(n<0?"−"+v:v)}
+function pct(p){return Math.round(p*100)+'%'}
 function vals(o){return Object.keys(o).map(function(k){return o[k]})}
+function getJSON(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
 function prep(g){
   g.all=vals(g.books).concat(vals(g.markets));
   g.mkt=g.all.length?avg(g.all):null;
   g.gap=(g.model&&g.mkt!==null)?Math.round((g.model.spread-g.mkt)*10)/10:null;
 }
+/* ---------- live ESPN lines ---------- */
+function am(s){var v=parseFloat(String(s).replace('+',''));if(isNaN(v))return null;return v>0?100/(v+100):-v/(-v+100)}
+function parseLive(ev){
+  var c=ev.competitions[0],o=(c.odds||[])[0],t=ev.status.type;
+  var out={state:t.state,completed:!!t.completed,detail:t.shortDetail||''};
+  c.competitors.forEach(function(x){out[x.homeAway+'Score']=x.score});
+  if(o){
+    var name=((o.provider||{}).displayName||'DraftKings').replace(/ /g,'');
+    var ps=o.pointSpread&&o.pointSpread.home&&o.pointSpread.home.close&&o.pointSpread.home.close.line,spread=null;
+    if(ps!==undefined&&ps!==null&&ps!=='')spread=parseFloat(ps);
+    else if(o.spread!==undefined&&o.spread!==null){var fav=o.homeTeamOdds&&o.homeTeamOdds.favorite;spread=fav?-Math.abs(o.spread):Math.abs(o.spread)}
+    var ml=o.moneyline||{},ph=am(((ml.home||{}).close||{}).odds),pa=am(((ml.away||{}).close||{}).odds);
+    out.book={name:name,spread:isNaN(spread)?null:spread,prob:(ph&&pa)?ph/(ph+pa):null};
+  }
+  return out;
+}
+function applyLive(){
+  if(!data)return;
+  data.games.forEach(function(g){
+    var l=live[g.id];if(!l)return;
+    g.state=l.state;g.live=l;
+    if(l.book&&l.state==='pre'){
+      if(l.book.spread!==null)g.books[l.book.name]=l.book.spread;
+      if(l.book.prob!==null)g.probs[l.book.name]=l.book.prob;
+    }
+    prep(g);
+  });
+}
+function etDate(n){return new Date(Date.now()+n*864e5).toLocaleDateString('en-CA',{timeZone:'America/New_York'}).replace(/-/g,'')}
+function pollLive(){
+  if(document.hidden||!data)return;
+  Promise.all([0,1,2].map(function(n){return getJSON(ESPN+'?dates='+etDate(n)).catch(function(){return null})})).then(function(rs){
+    var ok=false;
+    rs.forEach(function(r){if(!r)return;ok=true;(r.events||[]).forEach(function(ev){try{live[ev.id]=parseLive(ev)}catch(e){}})});
+    if(ok){liveAt=new Date();applyLive();render();status()}
+  });
+}
+/* ---------- model + Kalshi data ---------- */
+function loadData(){
+  if(document.hidden&&data)return;
+  var bust='?t='+Math.floor(Date.now()/60000);
+  getJSON(RAW+bust).catch(function(){return getJSON('data.json'+bust)}).then(function(d){
+    d.games.forEach(prep);data=d;applyLive();render();status();record(d.track_record);
+  }).catch(function(){
+    if(!data){document.getElementById('updated').textContent='Could not load the latest data.';box.innerHTML='<p class="empty">The data file could not be loaded. Try refreshing in a minute.</p>'}
+  });
+}
+function tstr(d,sec){return d.toLocaleTimeString([], sec?{hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'}:{hour:'numeric',minute:'2-digit',timeZoneName:'short'})}
+function status(){
+  if(!data)return;
+  var n=data.games.filter(function(g){return g.state!=='post'}).length;
+  var when=new Date(data.generated_at),old=(Date.now()-when.getTime())>10*3600*1000;
+  document.getElementById('updated').textContent=n+' games · lines checked '+(liveAt?tstr(liveAt,true):'…')+' · Kalshi and model '+tstr(when)+(old?' (this data may be out of date)':'');
+}
+/* ---------- drawing ---------- */
 function ladder(g,i){
   var vs=g.all.slice();if(g.model)vs.push(g.model.spread);
   if(!vs.length)return '';
@@ -106,28 +169,40 @@ function ladder(g,i){
 function ul(a,empty){return a&&a.length?'<ul>'+a.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'<p class="muted">'+(empty||'None')+'</p>'}
 function timeStr(iso){return new Date(iso).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',timeZoneName:'short'})}
 function dayKey(iso){return new Date(iso).toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'})}
+function details(g){
+  var h=g.home,a=g.away,parts='';
+  if(g.model){var p=g.model.parts;parts='<h3>How the model got there</h3><ul><li>Team strength: '+fmt(p.rating)+' for '+esc(h.abbr)+'</li><li>Home court: '+fmt(p.home_court)+'</li><li>Rest: '+fmt(p.rest)+'</li><li>Injuries: '+fmt(p.injuries)+'</li></ul>'}
+  function team(t,side){var e=g.edges[side];return '<div><h3>'+esc(t.name)+'</h3><p class="muted" style="margin:0 0 4px">Advantages</p>'+ul(e.adv,'Nothing notable')+'<p class="muted" style="margin:0 0 4px">Disadvantages</p>'+ul(e.dis,'Nothing notable')+'</div>'}
+  return '<details data-id="'+esc(g.id)+'"'+(opened[g.id]?' open':'')+'><summary>Matchup details</summary><div class="cols"><div><h3>Recent meetings</h3>'+ul(g.h2h,'No meetings in the last two seasons')+parts+'</div>'+
+  '<div><h3>Injuries</h3><p class="muted" style="margin:0 0 2px">'+esc(a.name)+'</p>'+ul(g.injuries.away,'No injuries reported')+'<p class="muted" style="margin:0 0 2px">'+esc(h.name)+'</p>'+ul(g.injuries.home,'No injuries reported')+'</div>'+
+  team(a,'away')+team(h,'home')+'</div></details>';
+}
 function card(g,i){
   var h=g.home,a=g.away;
+  var rec=[a.record?esc(a.name)+' '+esc(a.record):'',h.record?esc(h.name)+' '+esc(h.record):''].filter(Boolean).join(' · ');
+  if(g.state==='in'){
+    var l=g.live||{};
+    return '<article class="game"><div class="head"><div><h2>'+esc(a.name)+' at '+esc(h.name)+'</h2><p class="rec">'+rec+'</p></div><span class="time">In progress</span></div>'+
+    '<div class="livebox"><span>'+esc(a.name)+' '+esc(l.awayScore||'0')+' · '+esc(h.name)+' '+esc(l.homeScore||'0')+'</span><small>'+esc(l.detail||'')+'. Lines are live-betting lines, so they are no longer comparable to the pregame model.</small></div>'+details(g)+'</article>';
+  }
   var lines=Object.keys(g.books).map(function(k){return '<span>'+esc(k)+' '+fmt(g.books[k])+'</span>'}).concat(Object.keys(g.markets).map(function(k){return '<span>'+esc(k)+' '+fmt(g.markets[k])+'</span>'})).join('');
-  var pHome=g.model?g.model.p_home:(g.probs.DraftKings!==undefined?g.probs.DraftKings:null);
+  var pHome=g.model?g.model.p_home:(g.probs.DraftKings!==undefined?g.probs.DraftKings:(g.probs.Kalshi!==undefined?g.probs.Kalshi:null));
   var probHtml='';
-  if(pHome!==null){var hp=Math.round(pHome*100);probHtml='<div class="prob"><div class="probbar" role="img" aria-label="Home win probability '+hp+' percent"><i class="away" style="width:'+(100-hp)+'%"></i><i style="width:'+hp+'%"></i></div><div class="problabels"><span>'+esc(a.name)+' '+(100-hp)+'%</span><span>'+esc(h.name)+' '+hp+'%</span></div></div>'}
+  if(pHome!==null){
+    var hp=Math.round(pHome*100),srcs=[];
+    if(g.model)srcs.push('Model '+pct(g.model.p_home));
+    ['DraftKings','Kalshi'].forEach(function(k){if(g.probs[k]!==undefined)srcs.push(k+' '+pct(g.probs[k]))});
+    probHtml='<div class="prob"><div class="probbar" role="img" aria-label="Home win probability '+hp+' percent"><i class="away" style="width:'+(100-hp)+'%"></i><i style="width:'+hp+'%"></i></div><div class="problabels"><span>'+esc(a.name)+' '+(100-hp)+'%</span><span>'+esc(h.name)+' '+hp+'%</span></div></div>'+
+    '<p class="probsrc">'+esc(h.name)+' win chance: '+srcs.join(' · ')+'</p>';
+  }
   var stats='<div class="stats"><div><small>Model spread</small><b>'+(g.model?esc(h.abbr)+' '+fmt(g.model.spread):'n/a')+'</b></div><div><small>Market average</small><b>'+(g.mkt!==null?esc(h.abbr)+' '+fmt(g.mkt):'n/a')+'</b></div><div><small>Model gap</small><b>'+(g.gap!==null?fmt(g.gap):'n/a')+'</b></div></div>';
   var big=g.gap!==null&&Math.abs(g.gap)>=1,edge;
   if(g.gap===null)edge='Not enough data for a model-versus-market comparison yet.';
   else if(big)edge='The model likes the '+esc(g.gap>0?a.name:h.name)+' by '+Math.abs(g.gap).toFixed(1)+' points more than the market does.';
   else edge='Model and market agree within a point.';
-  var parts='';
-  if(g.model){var p=g.model.parts;parts='<h3>How the model got there</h3><ul><li>Team strength: '+fmt(p.rating)+' for '+esc(h.abbr)+'</li><li>Home court: '+fmt(p.home_court)+'</li><li>Rest: '+fmt(p.rest)+'</li><li>Injuries: '+fmt(p.injuries)+'</li></ul>'}
   var lad=g.all.length||g.model?'<div class="ladder">'+ladder(g,i)+'</div><div class="lines">'+(lines||'<span class="muted">No market lines posted yet.</span>')+'</div>':'';
-  var rec=[a.record?esc(a.name)+' '+esc(a.record):'',h.record?esc(h.name)+' '+esc(h.record):''].filter(Boolean).join(' · ');
-  var live=g.state==='in'?' (in progress)':'';
-  function team(t,side){var e=g.edges[side];return '<div><h3>'+esc(t.name)+'</h3><p class="muted" style="margin:0 0 4px">Advantages</p>'+ul(e.adv,'Nothing notable')+'<p class="muted" style="margin:0 0 4px">Disadvantages</p>'+ul(e.dis,'Nothing notable')+'</div>'}
-  return '<article class="game"><div class="head"><div><h2>'+esc(a.name)+' at '+esc(h.name)+'</h2><p class="rec">'+rec+'</p></div><span class="time">'+timeStr(g.start)+esc(live)+'</span></div>'+
-  probHtml+stats+'<p class="edge'+(big?'':' none')+'">'+edge+'</p>'+lad+
-  '<details><summary>Matchup details</summary><div class="cols"><div><h3>Recent meetings</h3>'+ul(g.h2h,'No meetings in the last two seasons')+parts+'</div>'+
-  '<div><h3>Injuries</h3><p class="muted" style="margin:0 0 2px">'+esc(a.name)+'</p>'+ul(g.injuries.away,'No injuries reported')+'<p class="muted" style="margin:0 0 2px">'+esc(h.name)+'</p>'+ul(g.injuries.home,'No injuries reported')+'</div>'+
-  team(a,'away')+team(h,'home')+'</div></details></article>';
+  return '<article class="game"><div class="head"><div><h2>'+esc(a.name)+' at '+esc(h.name)+'</h2><p class="rec">'+rec+'</p></div><span class="time">'+timeStr(g.start)+'</span></div>'+
+  probHtml+stats+'<p class="edge'+(big?'':' none')+'">'+edge+'</p>'+lad+details(g)+'</article>';
 }
 function record(r){
   var el=document.getElementById('record');
@@ -136,9 +211,13 @@ function record(r){
   el.innerHTML='<div class="record"><h3>Track record</h3><p>Over '+r.games+' graded games, the model’s spread was off by '+r.model_mae.toFixed(1)+' points on average and picked the winner '+Math.round(r.model_winner_pct*100)+'% of the time.'+m+'</p></div>';
 }
 function render(){
-  if(!data||!data.games.length){box.innerHTML='<p class="empty">No upcoming NBA games found right now. This page refreshes every day during the season.</p>';btn.hidden=true;return}
+  if(!data)return;
+  var games=data.games.filter(function(g){return g.state!=='post'});
+  var sig=JSON.stringify([sorted,games.map(function(g){return [g.id,g.state,g.books,g.markets,g.probs,g.model&&g.model.spread,g.live&&[g.live.homeScore,g.live.awayScore,g.live.detail]]})]);
+  if(sig===lastSig)return;lastSig=sig;
+  if(!games.length){box.innerHTML='<p class="empty">No upcoming NBA games found right now. This page refreshes on its own during the season.</p>';btn.hidden=true;return}
   btn.hidden=false;
-  var list=data.games.map(function(g,i){g.i=i;return g});
+  var list=games.slice();
   if(sorted)list.sort(function(a,b){return (b.gap===null?-1:Math.abs(b.gap))-(a.gap===null?-1:Math.abs(a.gap))});
   var html='',last='';
   list.forEach(function(g,i){
@@ -148,14 +227,13 @@ function render(){
   btn.setAttribute('aria-pressed',sorted);
   btn.textContent=sorted?'Back to schedule order':'Sort by biggest model gap';
 }
-btn.addEventListener('click',function(){sorted=!sorted;render()});
-fetch('data.json?t='+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
-  data=d;data.games.forEach(prep);
-  var when=new Date(d.generated_at);
-  var stale=(Date.now()-when.getTime())>30*3600*1000;
-  document.getElementById('updated').textContent=data.games.length+' upcoming games · updated '+when.toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit',timeZoneName:'short'})+(stale?' · this data may be out of date':'');
-  render();record(d.track_record);
-}).catch(function(){document.getElementById('updated').textContent='Could not load the latest data.';box.innerHTML='<p class="empty">The data file could not be loaded. Try refreshing in a minute.</p>'});
+box.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.dataset.id){opened[d.dataset.id]=d.open}},true);
+btn.addEventListener('click',function(){sorted=!sorted;lastSig='';render()});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){loadData();pollLive()}});
+loadData();
+setInterval(loadData,60000);
+setInterval(pollLive,30000);
+setTimeout(pollLive,1500);
 })();
 </script>
 </body>

@@ -1,6 +1,6 @@
 # NBA game models
 
-A static website that rebuilds itself twice a day. For each upcoming NBA game it shows:
+A static website that refreshes itself every few minutes. For each upcoming NBA game it shows:
 
 - the model's projected spread and win probability
 - sportsbook lines (DraftKings from ESPN, plus more books if you add an Odds API key)
@@ -10,10 +10,10 @@ A static website that rebuilds itself twice a day. For each upcoming NBA game it
 
 ## How it works
 
-1. `.github/workflows/update.yml` runs on GitHub's servers at 9 AM and 4 PM Central.
+1. `.github/workflows/update.yml` runs on GitHub's servers every 5 minutes from 8 AM to 1 AM Central and saves its results to a separate `data` branch.
 2. It runs `scripts/update.py`, which pulls the data, runs the model, and writes `docs/data.json`.
-3. The workflow saves the new data back to the repository.
-4. GitHub Pages serves `docs/index.html`, which reads `docs/data.json`.
+3. The workflow saves the new data to a separate `data` branch (so the website is not rebuilt each time).
+4. GitHub Pages serves `docs/index.html`. The page reads the data branch every minute, and also asks ESPN directly every 30 seconds for the latest DraftKings lines and win chances.
 
 You can also run it by hand: Actions tab, "Update NBA data", "Run workflow".
 

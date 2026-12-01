@@ -1,9 +1,11 @@
 name: Update NBA data
 
+# Runs every 5 minutes from 8 AM to 1 AM Central (GitHub may start runs a few
+# minutes late). The results go to a separate "data" branch so the website
+# itself is not rebuilt on every run.
 on:
   schedule:
-    - cron: "0 15 * * *"   # 9:00 AM Central
-    - cron: "0 22 * * *"   # 4:00 PM Central, before most tip-offs
+    - cron: "*/5 14-23,0-6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -16,22 +18,38 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Run tests
-        run: python -m unittest discover -s tests -v
+        run: python -m unittest discover -s tests
+      - name: Restore saved predictions and cache
+        run: |
+          mkdir -p data
+          if git fetch -q --depth=1 origin data 2>/dev/null; then
+            for f in predictions.json cache.json; do
+              git show "origin/data:$f" > "data/$f" 2>/dev/null || rm -f "data/$f"
+            done
+          fi
       - name: Fetch data and run the model
         run: python scripts/update.py
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
-      - name: Save the new data
+      - name: Publish data to the data branch
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          set -e
+          rm -rf /tmp/pub && mkdir /tmp/pub
+          cp docs/data.json /tmp/pub/data.json
+          cp data/predictions.json data/cache.json /tmp/pub/
+          cd /tmp/pub
+          git init -q -b data
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs data
-          git diff --cached --quiet || git commit -m "Update NBA data"
-          git push
+          git add -A
+          git commit -q -m "Data $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" data

@@ -56,6 +56,19 @@ class Tests(unittest.TestCase):
         old = [{"name": "Star", "id": "1", "level": "Out", "detail": "", "age_days": 60}]
         self.assertAlmostEqual(u.injury_penalty(old, leaders)[0], u.injury_penalty(fresh, leaders)[0] * 0.5)
 
+    def test_kalshi_ml(self):
+        import datetime as dt
+        kml = {("IND", "CLE"): {dt.date(2026, 12, 1): {"CLE": 0.60, "IND": 0.45}}}
+        g = {"away": {"code": "IND"}, "home": {"code": "CLE"}, "start": "2026-12-02T00:00Z"}
+        self.assertAlmostEqual(u.kalshi_ml_for_game(g, kml), 0.60 / 1.05, places=3)
+        kml2 = {("IND", "CLE"): {dt.date(2026, 12, 1): {"CLE": 0.60}}}
+        self.assertIsNone(u.kalshi_ml_for_game(g, kml2))
+
+    def test_kalshi_price(self):
+        self.assertAlmostEqual(u.kalshi_price({"yes_bid_dollars": "0.40", "yes_ask_dollars": "0.46"}), 0.43)
+        self.assertEqual(u.kalshi_price({"yes_bid_dollars": "0.10", "yes_ask_dollars": "0.60", "last_price_dollars": "0.30"}), 0.30)
+        self.assertIsNone(u.kalshi_price({"yes_bid_dollars": "0", "yes_ask_dollars": "0", "last_price_dollars": "0"}))
+
     def test_kalshi_ticker_and_game(self):
         kal = {("TOR", "HOU"): {__import__("datetime").date(2026, 12, 1): [
             ("TOR", 8.5, .13), ("TOR", 6.5, .17), ("HOU", 2.5, .30), ("HOU", 0.5, .62)]}}

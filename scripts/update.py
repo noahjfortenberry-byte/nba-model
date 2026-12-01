@@ -189,14 +189,36 @@ def load_standings():
     return out
 
 
-_sched_cache = {}
+CACHE_PATH = os.path.join(ROOT, "data", "cache.json")
+CURRENT_SEASON = [0]
+_cache = {}
+
+
+def load_cache():
+    try:
+        with open(CACHE_PATH) as f:
+            _cache.update(json.load(f))
+    except (OSError, ValueError):
+        pass
+
+
+def save_cache():
+    os.makedirs(os.path.dirname(CACHE_PATH), exist_ok=True)
+    with open(CACHE_PATH, "w") as f:
+        json.dump(_cache, f)
 
 
 def load_schedule(tid, season):
-    key = (tid, season)
-    if key in _sched_cache:
-        return _sched_cache[key]
+    """Completed games for a team. Cached so frequent runs stay light:
+    the current season for 2 hours, past seasons for 30 days."""
+    key = f"{tid}:{season}"
+    ttl = 2 * 3600 if season >= CURRENT_SEASON[0] else 30 * 86400
+    hit = _cache.get(key)
+    if hit and time.time() - hit["t"] < ttl:
+        return hit["games"]
     data = j(f"{ESPN}/teams/{tid}/schedule?season={season}")
+    if data is None:
+        return hit["games"] if hit else []
     games = []
     for ev in (data or {}).get("events", []):
         c = ev["competitions"][0]
@@ -212,7 +234,7 @@ def load_schedule(tid, season):
         games.append({"date": ev["date"], "opp": str(opp["team"]["id"]),
                       "home": me["homeAway"] == "home", "pts": pts, "opp_pts": opts})
     games.sort(key=lambda g: g["date"])
-    _sched_cache[key] = games
+    _cache[key] = {"t": time.time(), "games": games}
     return games
 
 
@@ -277,6 +299,65 @@ def implied_spread(points):
 def cover_point(team_is_home, line, p):
     """A team covers 'line' if its margin > -line. Convert to (x, P(home margin > x))."""
     return (-line, p) if team_is_home else (line, 1 - p)
+
+
+def kalshi_price(m):
+    """Mid-price of a Kalshi YES contract in dollars, or None."""
+    try:
+        bid = float(m.get("yes_bid_dollars") or 0)
+        ask = float(m.get("yes_ask_dollars") or 0)
+        last = float(m.get("last_price_dollars") or 0)
+    except ValueError:
+        return None
+    if bid > 0 and ask > 0 and ask - bid <= 0.15:
+        return (bid + ask) / 2
+    return last if last > 0 else None
+
+
+def kalshi_markets(series):
+    markets, cursor = [], None
+    for _ in range(10):
+        url = f"{KALSHI}/markets?series_ticker={series}&status=open&limit=1000"
+        if cursor:
+            url += f"&cursor={cursor}"
+        d = j(url)
+        if not d:
+            break
+        markets += d.get("markets", [])
+        cursor = d.get("cursor")
+        if not cursor:
+            break
+    return markets
+
+
+def load_kalshi_ml():
+    """(away, home) -> {date: {team_code: win_price}}"""
+    out = {}
+    for m in kalshi_markets("KXNBAGAME"):
+        mm = re.match(r"^KXNBAGAME-(\d{2})([A-Z]{3})(\d{2})([A-Z]{6})-([A-Z]+)$", m.get("ticker", ""))
+        if not mm or mm[2] not in MONTHS:
+            continue
+        p = kalshi_price(m)
+        if p is None:
+            continue
+        date = datetime(2000 + int(mm[1]), MONTHS[mm[2]], int(mm[3])).date()
+        out.setdefault((code(mm[4][:3]), code(mm[4][3:])), {}).setdefault(date, {})[code(mm[5])] = p
+    return out
+
+
+def kalshi_ml_for_game(g, kml):
+    by_date = kml.get((g["away"]["code"], g["home"]["code"]))
+    if not by_date:
+        return None
+    gdate = to_dt(g["start"]).astimezone(ET).date()
+    best = min(by_date, key=lambda d: abs((d - gdate).days))
+    if abs((best - gdate).days) > 1:
+        return None
+    prices = by_date[best]
+    ph, pa = prices.get(g["home"]["code"]), prices.get(g["away"]["code"])
+    if ph is None or pa is None or ph + pa <= 0:
+        return None
+    return ph / (ph + pa)
 
 
 def load_kalshi():
@@ -503,10 +584,15 @@ def build_game(ev, ctx):
     if k is not None:
         markets["Kalshi"] = k
     links = {}
+    kp = kalshi_ml_for_game(g, ctx["kalshi_ml"])
+    if kp is not None:
+        probs["Kalshi"] = round(kp, 3)
 
     # Head to head, most recent first (this season and last)
     h2h = []
     for season in (ctx["season"], ctx["season"] - 1):
+        if len(h2h) >= 3:
+            break
         for x in reversed(load_schedule(home["id"], season)):
             if x["opp"] == away["id"]:
                 hp, ap = x["pts"], x["opp_pts"]
@@ -594,11 +680,13 @@ def update_track_record(games, season):
 
 # --------------------------------------------------------------------------
 def main():
+    load_cache()
     events, season = load_scoreboard()
+    CURRENT_SEASON[0] = season
     upcoming = [e for e in events if not e["status"]["type"].get("completed")]
     log(f"{len(upcoming)} upcoming/in-progress games, season {season}")
     ctx = {"season": season, "standings": load_standings(), "injuries": load_injuries(),
-           "kalshi": load_kalshi()}
+           "kalshi": load_kalshi(), "kalshi_ml": load_kalshi_ml()}
     ctx["odds_api"], remaining = load_odds_api()
     if not ctx["standings"]:
         raise RuntimeError("Standings came back empty; keeping the previous data")
@@ -609,6 +697,7 @@ def main():
         except Exception as e:  # noqa: BLE001 - one bad game must not sink the run
             log(f"WARN skipped {ev.get('shortName')}: {e!r}")
     games.sort(key=lambda g: g["start"])
+    save_cache()
     record = update_track_record(games, season)
     out = {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
