@@ -1,0 +1,200 @@
+{
+ "401910068": {
+  "away": "IND",
+  "book": -2.5,
+  "home": "CLE",
+  "margin": null,
+  "market": -2.2,
+  "model": -4.1,
+  "start": "2026-12-02T00:00Z"
+ },
+ "401910069": {
+  "away": "MEM",
+  "book": -3.5,
+  "home": "PHI",
+  "margin": null,
+  "market": -3.75,
+  "model": 0.7,
+  "start": "2026-12-02T00:00Z"
+ },
+ "401910070": {
+  "away": "ATL",
+  "book": -3.5,
+  "home": "MIA",
+  "margin": null,
+  "market": -3.75,
+  "model": -4.1,
+  "start": "2026-12-02T00:30Z"
+ },
+ "401910071": {
+  "away": "NY",
+  "book": 8.5,
+  "home": "CHI",
+  "margin": null,
+  "market": 8.35,
+  "model": 1.6,
+  "start": "2026-12-02T01:00Z"
+ },
+ "401910072": {
+  "away": "TOR",
+  "book": -6.5,
+  "home": "HOU",
+  "margin": null,
+  "market": -6.25,
+  "model": -5.7,
+  "start": "2026-12-02T01:30Z"
+ },
+ "401910073": {
+  "away": "LAC",
+  "book": -6.5,
+  "home": "PHX",
+  "margin": null,
+  "market": -6.65,
+  "model": -7.6,
+  "start": "2026-12-02T02:00Z"
+ },
+ "401910074": {
+  "away": "MIN",
+  "book": -2.5,
+  "home": "POR",
+  "margin": null,
+  "market": -2.5,
+  "model": 1.7,
+  "start": "2026-12-02T04:00Z"
+ },
+ "401910075": {
+  "away": "UTAH",
+  "book": -4.5,
+  "home": "GS",
+  "margin": null,
+  "market": -4.45,
+  "model": -4.0,
+  "start": "2026-12-02T03:00Z"
+ },
+ "401910076": {
+  "away": "MEM",
+  "book": null,
+  "home": "DET",
+  "margin": null,
+  "market": null,
+  "model": -0.3,
+  "start": "2026-12-03T00:00Z"
+ },
+ "401910077": {
+  "away": "DEN",
+  "book": null,
+  "home": "PHI",
+  "margin": null,
+  "market": null,
+  "model": -2.7,
+  "start": "2026-12-03T00:00Z"
+ },
+ "401910078": {
+  "away": "CHA",
+  "book": null,
+  "home": "BOS",
+  "margin": null,
+  "market": null,
+  "model": -12.7,
+  "start": "2026-12-03T00:30Z"
+ },
+ "401910079": {
+  "away": "ORL",
+  "book": null,
+  "home": "DAL",
+  "margin": null,
+  "market": null,
+  "model": -2.0,
+  "start": "2026-12-03T01:00Z"
+ },
+ "401910080": {
+  "away": "NY",
+  "book": null,
+  "home": "MIL",
+  "margin": null,
+  "market": null,
+  "model": 5.6,
+  "start": "2026-12-03T01:00Z"
+ },
+ "401910081": {
+  "away": "LAL",
+  "book": null,
+  "home": "NO",
+  "margin": null,
+  "market": null,
+  "model": 6.4,
+  "start": "2026-12-03T01:00Z"
+ },
+ "401910082": {
+  "away": "BKN",
+  "book": null,
+  "home": "OKC",
+  "margin": null,
+  "market": null,
+  "model": -6.1,
+  "start": "2026-12-03T01:00Z"
+ },
+ "401910083": {
+  "away": "SAC",
+  "book": null,
+  "home": "PHX",
+  "margin": null,
+  "market": null,
+  "model": -11.5,
+  "start": "2026-12-03T02:00Z"
+ },
+ "401910084": {
+  "away": "MIN",
+  "book": null,
+  "home": "LAC",
+  "margin": null,
+  "market": null,
+  "model": 8.0,
+  "start": "2026-12-03T03:30Z"
+ },
+ "401910085": {
+  "away": "IND",
+  "book": null,
+  "home": "ATL",
+  "margin": null,
+  "market": null,
+  "model": -5.8,
+  "start": "2026-12-03T01:00Z"
+ },
+ "401910086": {
+  "away": "WSH",
+  "book": null,
+  "home": "MIA",
+  "margin": null,
+  "market": null,
+  "model": -9.3,
+  "start": "2026-12-04T00:30Z"
+ },
+ "401910087": {
+  "away": "CLE",
+  "book": null,
+  "home": "CHI",
+  "margin": null,
+  "market": null,
+  "model": -0.9,
+  "start": "2026-12-04T01:00Z"
+ },
+ "401910088": {
+  "away": "TOR",
+  "book": null,
+  "home": "SA",
+  "margin": null,
+  "market": null,
+  "model": -6.4,
+  "start": "2026-12-03T01:00Z"
+ },
+ "401910089": {
+  "away": "UTAH",
+  "book": null,
+  "home": "POR",
+  "margin": null,
+  "market": null,
+  "model": -7.9,
+  "start": "2026-12-04T03:00Z"
+ }
+}
