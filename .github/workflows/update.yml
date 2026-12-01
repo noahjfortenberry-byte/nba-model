@@ -3,6 +3,7 @@ name: Update NBA data
 # GitHub starts a run every 5 minutes. Each run refreshes the data about once a
 # minute for ~5 minutes, so the data is nearly continuous. Results go to a
 # separate "data" branch so the website itself is not rebuilt.
+# GitHub's schedule is unreliable on its own, so each run also starts the next one.
 on:
   schedule:
     - cron: "*/5 * * * *"
@@ -10,6 +11,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: update-data
@@ -53,3 +55,10 @@ jobs:
               [ "$elapsed" -lt 60 ] && sleep $(( 60 - elapsed ))
             fi
           done
+      - name: Start the next run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 30
+          gh workflow run update.yml --repo "${{ github.repository }}" || echo "could not queue next run"
