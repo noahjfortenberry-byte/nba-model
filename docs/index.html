@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NBA Game Models</title>
+<meta name="description" content="Daily NBA game models: projected spreads compared with sportsbook and prediction market lines, plus matchup history, injuries, and situational edges.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap">
+<style>
+:root{--paper:#fff;--ink:#000;--mute:#5c5f63;--rule:#d5d7da;--chrome:linear-gradient(180deg,#fafafa 0%,#c3c6ca 47%,#e8e9eb 53%,#8d9298 100%);--disc:radial-gradient(circle at 32% 28%,#fff 0,#eceef0 12%,#a3a8ae 40%,#3a3d41 72%,#cfd2d5 100%);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#000;--ink:#fff;--mute:#a4a8ad;--rule:#34373b;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#000;--ink:#fff;--mute:#a4a8ad;--rule:#34373b;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 Jost,"Futura","Century Gothic",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:920px;margin:0 auto;padding:0 16px 64px}
+header{position:relative;overflow:hidden;padding:44px 0 32px;border-bottom:2px solid var(--ink)}
+header::after{content:"";position:absolute;right:-48px;top:-56px;width:210px;height:210px;border-radius:50%;background:var(--disc)}
+h1{font-size:clamp(2.4rem,7vw,3.6rem);font-weight:300;line-height:1;margin:0 0 14px;letter-spacing:-.01em}
+.sub{margin:0;max-width:46ch;color:var(--mute);padding-right:110px}
+.notice{margin:24px 0 18px;padding:10px 0 10px 14px;border-left:4px solid var(--ink);font-size:.95rem}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.bar span{color:var(--mute);font-size:.95rem}
+button{font:500 .95rem Jost,sans-serif;color:#000;cursor:pointer;background:var(--chrome);border:1px solid var(--ink);padding:7px 16px}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.day{margin:34px 0 0;font-size:1.05rem;font-weight:600;color:var(--mute)}
+.game{border-top:2px solid var(--ink);padding:22px 0 0;margin-top:12px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2{margin:0;font-size:clamp(1.6rem,4.5vw,2.2rem);font-weight:400;line-height:1.1}
+.rec{color:var(--mute);font-size:.95rem;margin:2px 0 0}
+.time{font-size:1.1rem;font-weight:500}
+.prob{margin:16px 0 6px}
+.probbar{display:flex;height:12px;background:var(--rule)}
+.probbar i{display:block;background:var(--ink)}
+.probbar i.away{background:var(--chrome);border:1px solid var(--ink);border-right:0}
+.problabels{display:flex;justify-content:space-between;color:var(--mute);font-size:.92rem;margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 6px;border-top:1px solid var(--rule)}
+.stats div{padding:12px 12px 0 0}
+.stats small{display:block;color:var(--mute);font-size:.88rem}
+.stats b{font-size:1.9rem;font-weight:300;line-height:1.1}
+.edge{margin:8px 0 4px;font-weight:500}
+.edge.none{color:var(--mute);font-weight:400}
+.ladder{overflow-x:auto;margin-top:8px}
+.ladder svg{display:block;width:100%;min-width:540px;height:auto}
+.lines{display:flex;flex-wrap:wrap;gap:6px 18px;margin:4px 0 14px;font-size:.92rem}
+.lines a{color:inherit}
+details{border-top:1px solid var(--rule)}
+summary{cursor:pointer;padding:12px 0;font-weight:500}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;padding:0 0 20px}
+h3{margin:0 0 4px;font-size:1.05rem;font-weight:600}
+.cols ul{margin:0 0 12px;padding-left:18px}
+.cols li{margin-bottom:2px}
+.muted{color:var(--mute)}
+.empty{padding:40px 0;color:var(--mute)}
+.record{margin-top:34px;border-top:2px solid var(--ink);padding-top:14px}
+.record h3{margin-bottom:6px}
+footer{margin-top:28px;border-top:1px solid var(--rule);padding-top:14px;color:var(--mute);font-size:.92rem;max-width:68ch}
+footer p{margin:0 0 10px}
+@media (max-width:520px){header{padding-top:84px}.sub{padding-right:0}header::after{width:110px;height:110px;right:-28px;top:-28px}.stats b{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>NBA game models</h1>
+<p class="sub">Each game’s model spread, set beside sportsbook and prediction market lines, with matchup history, injuries, and situational edges.</p>
+</header>
+<div class="notice">For analysis only, not betting advice. Sportsbook lines are very efficient, so a gap between the model and the market is a prompt to look closer, not a signal to bet.</div>
+<div class="bar"><span id="updated">Loading games…</span><button id="sort" aria-pressed="false" hidden>Sort by biggest model gap</button></div>
+<div id="games" aria-live="polite"></div>
+<div id="record"></div>
+<footer>
+<p>Spreads are for the home team, and a negative number means the home team is favored. The model gap is the model spread minus the average of all market lines.</p>
+<p>The model starts from each team’s average scoring margin (blended with its last 10 games), then adds home court, rest, and injuries. Injury impact is a rough estimate based on a player’s status and whether he leads his team in scoring, rebounds, or assists. Prediction market spreads are the point where the market’s chance of covering crosses 50%.</p>
+<p>Data from ESPN (schedule, DraftKings lines, injuries, standings), Kalshi, and Polymarket. Gambling problem? Call 1-800-GAMBLER.</p>
+</footer>
+</main>
+<script>
+(function(){
+var data=null,sorted=false,box=document.getElementById('games'),btn=document.getElementById('sort');
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function avg(a){return a.reduce(function(x,y){return x+y},0)/a.length}
+function fmt(n){var v=Math.abs(n).toFixed(1);return n>0?"+"+v:(n<0?"−"+v:v)}
+function vals(o){return Object.keys(o).map(function(k){return o[k]})}
+function prep(g){
+  g.all=vals(g.books).concat(vals(g.markets));
+  g.mkt=g.all.length?avg(g.all):null;
+  g.gap=(g.model&&g.mkt!==null)?Math.round((g.model.spread-g.mkt)*10)/10:null;
+}
+function ladder(g,i){
+  var vs=g.all.slice();if(g.model)vs.push(g.model.spread);
+  if(!vs.length)return '';
+  var lo=Math.floor(Math.min.apply(null,vs))-1,hi=Math.ceil(Math.max.apply(null,vs))+1,W=540,L=88,H=152;
+  function X(v){return L+(v-lo)/(hi-lo)*(W-L-20)}
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Spread lines for '+esc(g.away.name)+' at '+esc(g.home.name)+'">';
+  s+='<defs><linearGradient id="ch'+i+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fafafa"/><stop offset=".47" stop-color="#b9bdc2"/><stop offset=".53" stop-color="#e8e9eb"/><stop offset="1" stop-color="#7f858b"/></linearGradient></defs>';
+  s+='<rect x="'+L+'" y="69" width="'+(W-L-20)+'" height="5" fill="url(#ch'+i+')" stroke="var(--ink)" stroke-width=".6"/>';
+  s+='<text x="0" y="48" font-size="13" fill="var(--mute)">Sportsbooks</text><text x="0" y="76" font-size="13" fill="var(--ink)" font-weight="600">Model</text><text x="0" y="104" font-size="13" fill="var(--mute)">Markets</text>';
+  for(var t=Math.ceil(lo);t<=hi;t++){s+='<text x="'+X(t)+'" y="146" text-anchor="middle" font-size="12" fill="var(--mute)">'+(t<0?"−"+Math.abs(t):t)+'</text>'}
+  var seen={};
+  Object.keys(g.books).forEach(function(k){var v=g.books[k];seen['b'+v]=seen['b'+v]||0;var cy=44-seen['b'+v]*14;seen['b'+v]++;s+='<circle cx="'+X(v)+'" cy="'+cy+'" r="5.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"><title>'+esc(k)+' '+fmt(v)+'</title></circle>'});
+  Object.keys(g.markets).forEach(function(k){var v=g.markets[k],x=X(v);seen['m'+v]=seen['m'+v]||0;var y=100+seen['m'+v]*14;seen['m'+v]++;s+='<rect x="'+(x-5)+'" y="'+(y-5)+'" width="10" height="10" transform="rotate(45 '+x+' '+y+')" fill="#9aa0a6" stroke="var(--ink)" stroke-width="1.5"><title>'+esc(k)+' '+fmt(v)+'</title></rect>'});
+  if(g.model)s+='<circle cx="'+X(g.model.spread)+'" cy="71.5" r="10" fill="var(--ink)" stroke="var(--paper)" stroke-width="2"><title>Model '+fmt(g.model.spread)+'</title></circle>';
+  return s+'</svg>';
+}
+function ul(a,empty){return a&&a.length?'<ul>'+a.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'<p class="muted">'+(empty||'None')+'</p>'}
+function timeStr(iso){return new Date(iso).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',timeZoneName:'short'})}
+function dayKey(iso){return new Date(iso).toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'})}
+function card(g,i){
+  var h=g.home,a=g.away;
+  var lines=Object.keys(g.books).map(function(k){return '<span>'+esc(k)+' '+fmt(g.books[k])+'</span>'}).concat(Object.keys(g.markets).map(function(k){var link=k==='Polymarket'&&g.links&&g.links.polymarket;return '<span>'+(link?'<a href="'+esc(link)+'" target="_blank" rel="noopener">'+esc(k)+'</a>':esc(k))+' '+fmt(g.markets[k])+'</span>'})).join('');
+  var pHome=g.model?g.model.p_home:(g.probs.Polymarket!==undefined?g.probs.Polymarket:(g.probs.DraftKings!==undefined?g.probs.DraftKings:null));
+  var probHtml='';
+  if(pHome!==null){var hp=Math.round(pHome*100);probHtml='<div class="prob"><div class="probbar" role="img" aria-label="Home win probability '+hp+' percent"><i class="away" style="width:'+(100-hp)+'%"></i><i style="width:'+hp+'%"></i></div><div class="problabels"><span>'+esc(a.name)+' '+(100-hp)+'%</span><span>'+esc(h.name)+' '+hp+'%</span></div></div>'}
+  var stats='<div class="stats"><div><small>Model spread</small><b>'+(g.model?esc(h.abbr)+' '+fmt(g.model.spread):'n/a')+'</b></div><div><small>Market average</small><b>'+(g.mkt!==null?esc(h.abbr)+' '+fmt(g.mkt):'n/a')+'</b></div><div><small>Model gap</small><b>'+(g.gap!==null?fmt(g.gap):'n/a')+'</b></div></div>';
+  var big=g.gap!==null&&Math.abs(g.gap)>=1,edge;
+  if(g.gap===null)edge='Not enough data for a model-versus-market comparison yet.';
+  else if(big)edge='The model likes the '+esc(g.gap>0?a.name:h.name)+' by '+Math.abs(g.gap).toFixed(1)+' points more than the market does.';
+  else edge='Model and market agree within a point.';
+  var parts='';
+  if(g.model){var p=g.model.parts;parts='<h3>How the model got there</h3><ul><li>Team strength: '+fmt(p.rating)+' for '+esc(h.abbr)+'</li><li>Home court: '+fmt(p.home_court)+'</li><li>Rest: '+fmt(p.rest)+'</li><li>Injuries: '+fmt(p.injuries)+'</li></ul>'}
+  var lad=g.all.length||g.model?'<div class="ladder">'+ladder(g,i)+'</div><div class="lines">'+(lines||'<span class="muted">No market lines posted yet.</span>')+'</div>':'';
+  var rec=[a.record?esc(a.name)+' '+esc(a.record):'',h.record?esc(h.name)+' '+esc(h.record):''].filter(Boolean).join(' · ');
+  var live=g.state==='in'?' (in progress)':'';
+  function team(t,side){var e=g.edges[side];return '<div><h3>'+esc(t.name)+'</h3><p class="muted" style="margin:0 0 4px">Advantages</p>'+ul(e.adv,'Nothing notable')+'<p class="muted" style="margin:0 0 4px">Disadvantages</p>'+ul(e.dis,'Nothing notable')+'</div>'}
+  return '<article class="game"><div class="head"><div><h2>'+esc(a.name)+' at '+esc(h.name)+'</h2><p class="rec">'+rec+'</p></div><span class="time">'+timeStr(g.start)+esc(live)+'</span></div>'+
+  probHtml+stats+'<p class="edge'+(big?'':' none')+'">'+edge+'</p>'+lad+
+  '<details><summary>Matchup details</summary><div class="cols"><div><h3>Recent meetings</h3>'+ul(g.h2h,'No meetings in the last two seasons')+parts+'</div>'+
+  '<div><h3>Injuries</h3><p class="muted" style="margin:0 0 2px">'+esc(a.name)+'</p>'+ul(g.injuries.away,'No injuries reported')+'<p class="muted" style="margin:0 0 2px">'+esc(h.name)+'</p>'+ul(g.injuries.home,'No injuries reported')+'</div>'+
+  team(a,'away')+team(h,'home')+'</div></details></article>';
+}
+function record(r){
+  var el=document.getElementById('record');
+  if(!r||!r.games){el.innerHTML='<div class="record"><h3>Track record</h3><p class="muted">The site saves every projection and grades it after the game. Results will show here once games have finished.</p></div>';return}
+  var m=r.market_mae!==undefined?' The market average’s was '+r.market_mae.toFixed(1)+' over '+r.market_games+' games.':'';
+  el.innerHTML='<div class="record"><h3>Track record</h3><p>Over '+r.games+' graded games, the model’s spread was off by '+r.model_mae.toFixed(1)+' points on average and picked the winner '+Math.round(r.model_winner_pct*100)+'% of the time.'+m+'</p></div>';
+}
+function render(){
+  if(!data||!data.games.length){box.innerHTML='<p class="empty">No upcoming NBA games found right now. This page refreshes every day during the season.</p>';btn.hidden=true;return}
+  btn.hidden=false;
+  var list=data.games.map(function(g,i){g.i=i;return g});
+  if(sorted)list.sort(function(a,b){return (b.gap===null?-1:Math.abs(b.gap))-(a.gap===null?-1:Math.abs(a.gap))});
+  var html='',last='';
+  list.forEach(function(g,i){
+    if(!sorted){var d=dayKey(g.start);if(d!==last){html+='<h2 class="day">'+esc(d)+'</h2>';last=d}}
+    html+=card(g,i)});
+  box.innerHTML=html;
+  btn.setAttribute('aria-pressed',sorted);
+  btn.textContent=sorted?'Back to schedule order':'Sort by biggest model gap';
+}
+btn.addEventListener('click',function(){sorted=!sorted;render()});
+fetch('data.json?t='+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
+  data=d;data.games.forEach(prep);
+  var when=new Date(d.generated_at);
+  document.getElementById('updated').textContent=data.games.length+' upcoming games · updated '+when.toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+  render();record(d.track_record);
+}).catch(function(){document.getElementById('updated').textContent='Could not load the latest data.';box.innerHTML='<p class="empty">The data file could not be loaded. Try refreshing in a minute.</p>'});
+})();
+</script>
+</body>
+</html>
