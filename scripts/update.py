@@ -39,6 +39,7 @@ BACK_TO_BACK = -2.0
 EXTRA_REST = 0.5  # 3+ days off
 GAME_SD = 12.0
 TOTAL_INJURY_SHARE = 0.25  # share of injury points assumed to come out of scoring (unvalidated)
+ODDS_TTL = 100 * 60
 BLEND_DEFAULT = 0.3  # weight on the market in the best estimate until enough games are graded  # standard deviation of an NBA game margin
 STATUS_WEIGHT = {"Out": 1.0, "Doubtful": 0.75, "Questionable": 0.35,
                  "Day-to-day": 0.3, "Probable": 0.1}
@@ -470,6 +471,10 @@ def load_odds_api():
     key = os.environ.get("ODDS_API_KEY")
     if not key:
         return {}, None
+    # The free plan allows about 500 requests a month, so reuse results for 100 minutes.
+    hit = _cache.get("odds_api")
+    if hit and time.time() - hit["t"] < ODDS_TTL:
+        return {(h, a): b for h, a, b in hit["rows"]}, hit.get("remaining")
     url = (f"{ODDS}/sports/basketball_nba/odds?regions=us&markets=spreads"
            f"&oddsFormat=american&apiKey={key}")
     data, headers = http_json(url)
@@ -485,6 +490,9 @@ def load_odds_api():
                     if o.get("name") == ev.get("home_team") and o.get("point") is not None:
                         books[b["title"]] = float(o["point"])
         out[(ev.get("home_team"), ev.get("away_team"))] = books
+    if data is not None:
+        _cache["odds_api"] = {"t": time.time(), "remaining": remaining,
+                              "rows": [[h, a, bk] for (h, a), bk in out.items()]}
     return out, remaining
 
 
@@ -670,11 +678,15 @@ def build_game(ev, ctx):
     model = None
     totals = None
     if rating_diff is not None:
+        scale = ctx.get("inj_scale", 1.0)
+        inj_raw = inj_a - inj_h
         parts = {"rating": round(rating_diff, 2), "home_court": round(hca, 2),
-                 "rest": round(sched_effect, 2), "injuries": round(inj_a - inj_h, 2)}
+                 "rest": round(sched_effect, 2), "injuries": round(inj_raw * scale, 2)}
         margin = sum(parts.values())
         sd = ctx.get("game_sd", GAME_SD)
-        model = {"spread": round(-margin, 1), "p_home": round(phi(margin / sd), 3), "parts": parts}
+        model = {"spread": round(-margin, 1), "p_home": round(phi(margin / sd), 3), "parts": parts,
+                 "base_margin": round(margin - inj_raw * scale, 2), "inj_raw": round(inj_raw, 2),
+                 "inj_scale": round(scale, 2)}
         if adjusted:
             mu = strength["mu"]
             sh, sa = S[home["id"]], S[away["id"]]
@@ -769,6 +781,7 @@ def update_track_record(games, season):
                 "model": g["model"]["spread"],
                 "market": round(sum(vals) / len(vals), 2) if vals else None,
                 "book": next(iter(g["books"].values()), None),
+                "base": g["model"].get("base_margin"), "inj": g["model"].get("inj_raw"),
                 "margin": preds.get(g["id"], {}).get("margin")}
     # Grade finished games from the last few days
     now = datetime.now(ET)
@@ -797,6 +810,9 @@ def update_track_record(games, season):
         if withm:
             rec["market_mae"] = round(sum(abs(p["market"] + p["margin"]) for p in withm) / len(withm), 2)
             rec["market_games"] = len(withm)
+        sc = fit_injury_scale(graded)
+        if sc is not None:
+            rec["injury_scale"] = sc
         bw = tune_blend(graded)
         if bw is not None:
             rec["blend_weight"] = bw
@@ -837,6 +853,70 @@ def fit_league(standings, season):
     return out
 
 
+ALERT_GAP = 3.0       # model-versus-market gap (points) that triggers an alert
+ALERT_PLAYER = 2.0    # estimated points a missing player must be worth to trigger an alert
+
+
+def update_alerts(games, path=None, now=None, notify=True):
+    """Detect new big gaps and key-player absences. Keeps a log in data/alerts.json
+    so each event fires once. The first run only records the current state."""
+    path = path or os.path.join(ROOT, "data", "alerts.json")
+    now = now or datetime.now(timezone.utc)
+    try:
+        with open(path) as f:
+            state = json.load(f)
+        first = False
+    except (OSError, ValueError):
+        state, first = {"seen": [], "log": []}, True
+    seen = set(state["seen"])
+    new = []
+    for g in games:
+        if g["state"] != "pre":
+            continue
+        label = f"{g['away']['abbr']} @ {g['home']['abbr']}"
+        vals = list(g["books"].values()) + list(g["markets"].values())
+        if g["model"] and vals:
+            gap = g["model"]["spread"] - sum(vals) / len(vals)
+            key = f"gap:{g['id']}"
+            if abs(gap) >= ALERT_GAP and key not in seen:
+                side = g["away"]["name"] if gap > 0 else g["home"]["name"]
+                new.append((key, "gap", f"{label}: model likes {side} by {abs(gap):.1f} points more than the market"))
+        for side in ("home", "away"):
+            for k in (g.get("context") or {}).get("key_out", {}).get(side, []):
+                if k["points"] >= ALERT_PLAYER and k["level"] in ("Out", "Doubtful"):
+                    key = f"inj:{g['id']}:{k['name']}:{k['level']}"
+                    if key not in seen:
+                        new.append((key, "injury", f"{label}: {k['name']} is {k['level'].lower()} "
+                                    f"(worth about {k['points']:.1f} points)"))
+    for key, kind, text in new:
+        seen.add(key)
+        if not first:
+            state["log"].append({"t": now.isoformat(timespec="seconds"), "kind": kind, "text": text})
+            if notify:
+                push_notification(text)
+    cutoff = (now - timedelta(days=2)).isoformat()
+    state["log"] = [a for a in state["log"] if a["t"] >= cutoff][-50:]
+    state["seen"] = sorted(seen)[-2000:]
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        json.dump(state, f)
+    recent = (now - timedelta(hours=24)).isoformat()
+    return [a for a in state["log"] if a["t"] >= recent][-12:][::-1]
+
+
+def push_notification(text):
+    """Optional phone alert through ntfy.sh. Set the NTFY_TOPIC secret to turn it on."""
+    topic = os.environ.get("NTFY_TOPIC")
+    if not topic:
+        return
+    try:
+        req = urllib.request.Request(f"https://ntfy.sh/{topic}", data=text.encode("utf-8"),
+                                     headers={"Title": "NBA model alert"}, method="POST")
+        urllib.request.urlopen(req, timeout=10).read()
+    except Exception as e:  # noqa: BLE001 - alerts must never break the run
+        log(f"WARN notification failed: {e!r}")
+
+
 def add_blend(games, record):
     """Best estimate: model blended with the market average. The weight is
     refit from graded games once there are enough, otherwise BLEND_DEFAULT."""
@@ -846,6 +926,25 @@ def add_blend(games, record):
         if g["model"] and vals:
             mkt = sum(vals) / len(vals)
             g["best"] = {"spread": round((1 - w) * g["model"]["spread"] + w * mkt, 1), "weight": round(w, 2)}
+
+
+def read_predictions():
+    try:
+        with open(os.path.join(ROOT, "data", "predictions.json")) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def fit_injury_scale(graded, lam=300.0, lo=0.5, hi=1.5):
+    """How much to trust the injury estimates. Fits actual margin = base + scale * injuries
+    on graded games, pulled toward 1.0 so a small sample cannot swing it far."""
+    rows = [p for p in graded if p.get("base") is not None and p.get("inj") is not None]
+    if len(rows) < 40:
+        return None
+    num_ = sum(p["inj"] * (p["margin"] - p["base"]) for p in rows) + lam
+    den_ = sum(p["inj"] ** 2 for p in rows) + lam
+    return round(max(lo, min(hi, num_ / den_)), 2)
 
 
 def tune_blend(graded):
@@ -873,6 +972,7 @@ def main():
     ctx["odds_api"], remaining = load_odds_api()
     if not ctx["standings"]:
         raise RuntimeError("Standings came back empty; keeping the previous data")
+    ctx["inj_scale"] = fit_injury_scale([p for p in read_predictions().values() if p.get("margin") is not None]) or 1.0
     ctx["pvals"] = load_players()
     ctx.update(fit_league(ctx["standings"], season))
     log(f"Ratings from {(ctx['strength'] or {}).get('n', 0)} games; player values for {len(ctx['pvals'])} players")
@@ -886,6 +986,7 @@ def main():
     save_cache()
     record = update_track_record(games, season)
     add_blend(games, record)
+    alerts = update_alerts(games)
     out = {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "season": season,
@@ -896,6 +997,7 @@ def main():
                       "game_sd": GAME_SD},
         "track_record": record,
         "league": ctx.get("league"),
+        "alerts": alerts,
         "games": games,
     }
     with open(os.path.join(ROOT, "docs", "data.json"), "w") as f:

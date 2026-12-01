@@ -1,11 +1,11 @@
 name: Update NBA data
 
-# Runs every 5 minutes from 8 AM to 1 AM Central (GitHub may start runs a few
-# minutes late). The results go to a separate "data" branch so the website
-# itself is not rebuilt on every run.
+# GitHub starts a run every 5 minutes. Each run refreshes the data about once a
+# minute for ~5 minutes, so the data is nearly continuous. Results go to a
+# separate "data" branch so the website itself is not rebuilt.
 on:
   schedule:
-    - cron: "*/5 14-23,0-6 * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -18,7 +18,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,30 +26,30 @@ jobs:
           python-version: "3.12"
       - name: Run tests
         run: python -m unittest discover -s tests
-      - name: Restore saved predictions and cache
+      - name: Restore saved predictions, cache and alerts
         run: |
           mkdir -p data
           if git fetch -q --depth=1 origin data 2>/dev/null; then
-            for f in predictions.json cache.json; do
+            for f in predictions.json cache.json alerts.json; do
               git show "origin/data:$f" > "data/$f" 2>/dev/null || rm -f "data/$f"
             done
           fi
-      - name: Fetch data and run the model
-        run: python scripts/update.py
+      - name: Refresh and publish about once a minute
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
-      - name: Publish data to the data branch
-        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
-          set -e
-          rm -rf /tmp/pub && mkdir /tmp/pub
-          cp docs/data.json /tmp/pub/data.json
-          cp data/predictions.json data/cache.json /tmp/pub/
-          cd /tmp/pub
-          git init -q -b data
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -q -m "Data $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" data
+          for i in 1 2 3 4 5; do
+            start=$(date +%s)
+            if python scripts/update.py; then
+              bash scripts/publish_data.sh || echo "publish failed"
+            else
+              echo "update failed, keeping the last good data"
+            fi
+            if [ "$i" -lt 5 ]; then
+              elapsed=$(( $(date +%s) - start ))
+              [ "$elapsed" -lt 60 ] && sleep $(( 60 - elapsed ))
+            fi
+          done

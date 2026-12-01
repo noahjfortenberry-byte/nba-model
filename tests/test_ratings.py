@@ -182,5 +182,56 @@ class BlendTests(unittest.TestCase):
         self.assertEqual(games[0]["best"]["spread"], -6.0)
 
 
+class InjuryScaleTests(unittest.TestCase):
+    def rows(self, true_scale, n=200, seed=2):
+        rnd = random.Random(seed)
+        out = []
+        for _ in range(n):
+            base, inj = rnd.gauss(0, 5), rnd.gauss(0, 3)
+            out.append({"base": base, "inj": inj, "margin": base + true_scale * inj + rnd.gauss(0, 12)})
+        return out
+
+    def test_needs_enough_games(self):
+        self.assertIsNone(u.fit_injury_scale(self.rows(1.0, n=10)))
+
+    def test_moves_toward_truth_but_is_bounded(self):
+        low = u.fit_injury_scale(self.rows(0.2))
+        high = u.fit_injury_scale(self.rows(2.5))
+        self.assertLess(low, 0.9)
+        self.assertGreater(high, 1.1)
+        self.assertGreaterEqual(low, 0.5)
+        self.assertLessEqual(high, 1.5)
+
+
+class AlertTests(unittest.TestCase):
+    def game(self, gap_spread=-8.0, out=True):
+        return {"id": "1", "state": "pre", "away": {"abbr": "AAA", "name": "Ants"}, "home": {"abbr": "BBB", "name": "Bees"},
+                "model": {"spread": gap_spread}, "books": {"DraftKings": -2.0}, "markets": {},
+                "context": {"key_out": {"home": [{"name": "Star", "level": "Out", "points": 4.0}] if out else [], "away": []}}}
+
+    def test_first_run_is_silent_then_fires_once(self):
+        import tempfile
+        path = os.path.join(tempfile.mkdtemp(), "alerts.json")
+        now = datetime(2026, 12, 1, tzinfo=timezone.utc)
+        self.assertEqual(u.update_alerts([self.game()], path, now, notify=False), [])
+        self.assertEqual(u.update_alerts([self.game()], path, now, notify=False), [])  # already seen
+        g2 = self.game()
+        g2["id"] = "2"
+        got = u.update_alerts([self.game(), g2], path, now, notify=False)
+        kinds = sorted(a["kind"] for a in got)
+        self.assertEqual(kinds, ["gap", "injury"])
+        again = u.update_alerts([self.game(), g2], path, now, notify=False)
+        self.assertEqual(len(again), 2)  # still shown in the 24h window, not duplicated
+        self.assertEqual(len(u.update_alerts([self.game(), g2], path, now, notify=False)), 2)
+
+    def test_small_gap_and_minor_players_do_not_fire(self):
+        import tempfile
+        path = os.path.join(tempfile.mkdtemp(), "alerts.json")
+        now = datetime(2026, 12, 1, tzinfo=timezone.utc)
+        u.update_alerts([], path, now, notify=False)
+        quiet = self.game(gap_spread=-3.0, out=False)
+        self.assertEqual(u.update_alerts([quiet], path, now, notify=False), [])
+
+
 if __name__ == "__main__":
     unittest.main()

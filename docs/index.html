@@ -54,6 +54,7 @@ h3{margin:0 0 4px;font-size:1.05rem;font-weight:600}
 .cols ul{margin:0 0 12px;padding-left:18px}
 .cols li{margin-bottom:2px}
 .muted{color:var(--mute)}
+.alerts{border-left:4px solid var(--ink);padding:2px 0 2px 14px;margin:0 0 18px}.alerts h3{margin:0 0 6px;font-size:1rem}.alerts p{margin:0 0 4px}.alerts time{color:var(--mute);font-size:.88rem;margin-right:8px}
 .empty{padding:40px 0;color:var(--mute)}
 .record{margin-top:34px;border-top:2px solid var(--ink);padding-top:14px}
 .record h3{margin-bottom:6px}
@@ -70,12 +71,13 @@ footer p{margin:0 0 10px}
 </header>
 <div class="notice">For analysis only, not betting advice. Sportsbook lines are very efficient, so a gap between the model and the market is a prompt to look closer, not a signal to bet.</div>
 <div class="bar"><span id="updated">Loading games…</span><button id="sort" aria-pressed="false" hidden>Sort by biggest model gap</button></div>
+<div id="alerts"></div>
 <div id="games" aria-live="polite"></div>
 <div id="record"></div>
 <footer>
 <p>Spreads are for the home team, and a negative number means the home team is favored. The model gap is the model spread minus the average of all market lines.</p>
-<p>The model rates every team’s offense and defense from all of this season’s results (plus a light weight on last season), adjusts for the strength of opponents faced, and weights recent games more. It adds home court and schedule spots (back-to-backs, dense stretches, travel, altitude), with the size of each effect learned from past games. Injuries are priced player by player from each player’s per-minute production and minutes; those conversion factors are estimates and have not been validated. Best estimate blends the model with the market average, and the blend weight is refit from the track record once enough games are graded. Win chances from ESPN’s own predictor (BPI) are shown when available. The Kalshi spread is the point where the market’s chance of covering crosses 50%.</p>
-<p>Data from ESPN (schedule, DraftKings lines, injuries, standings) and Kalshi. Sportsbook lines and win chances refresh every 30 seconds straight from ESPN. Kalshi and the model refresh about every 5 minutes. Lines usually appear a day or less before tip-off, so later games may show the model alone. Gambling problem? Call 1-800-GAMBLER.</p>
+<p>The model rates every team’s offense and defense from all of this season’s results (plus a light weight on last season), adjusts for the strength of opponents faced, and weights recent games more. It adds home court and schedule spots (back-to-backs, dense stretches, travel, altitude), with the size of each effect learned from past games. Injuries are priced player by player from each player’s per-minute production and minutes; those conversion factors are estimates and have not been validated. Injury estimates are rescaled automatically once enough games are graded. Best estimate blends the model with the market average, and the blend weight is refit from the track record once enough games are graded. Win chances from ESPN’s own predictor (BPI) are shown when available. The Kalshi spread is the point where the market’s chance of covering crosses 50%.</p>
+<p>Data from ESPN (schedule, DraftKings lines, injuries, standings) and Kalshi. Sportsbook lines and win chances refresh every 30 seconds straight from ESPN. Kalshi, injuries and the model refresh about every minute during runs. Lines usually appear a day or less before tip-off, so later games may show the model alone. Gambling problem? Call 1-800-GAMBLER.</p>
 </footer>
 </main>
 <script>
@@ -139,7 +141,7 @@ function loadData(){
   if(document.hidden&&data)return;
   var bust='?t='+Math.floor(Date.now()/60000);
   getJSON(RAW+bust).catch(function(){return getJSON('data.json'+bust)}).then(function(d){
-    d.games.forEach(prep);data=d;applyLive();render();status();record(d.track_record);
+    d.games.forEach(prep);data=d;applyLive();render();status();record(d.track_record);alertsBox(d.alerts);
   }).catch(function(){
     if(!data){document.getElementById('updated').textContent='Could not load the latest data.';box.innerHTML='<p class="empty">The data file could not be loaded. Try refreshing in a minute.</p>'}
   });
@@ -226,12 +228,18 @@ function card(g,i){
   return '<article class="game"><div class="head"><div><h2>'+esc(a.name)+' at '+esc(h.name)+'</h2><p class="rec">'+rec+'</p></div><span class="time">'+timeStr(g.start)+'</span></div>'+
   probHtml+stats+'<p class="edge'+(big?'':' none')+'">'+edge+'</p>'+lad+details(g)+'</article>';
 }
+function alertsBox(list){
+  var el=document.getElementById('alerts');
+  if(!list||!list.length){el.innerHTML='';return}
+  el.innerHTML='<div class="alerts"><h3>Alerts, last 24 hours</h3>'+list.map(function(a){return '<p><time>'+esc(tstr(new Date(a.t)))+'</time>'+esc(a.text)+'</p>'}).join('')+'</div>';
+}
 function record(r){
   var el=document.getElementById('record');
   if(!r||!r.games){el.innerHTML='<div class="record"><h3>Track record</h3><p class="muted">The site saves every projection and grades it after the game. Results will show here once games have finished.</p></div>';return}
+  var is=r.injury_scale!==undefined?' Injury estimates are scaled by '+r.injury_scale.toFixed(2)+' based on results so far.':'';
   var bw=r.blend_weight!==undefined?' The best-estimate blend currently puts '+Math.round(r.blend_weight*100)+'% weight on the market.':'';
   var m=r.market_mae!==undefined?' The market average’s was '+r.market_mae.toFixed(1)+' over '+r.market_games+' games.':'';
-  el.innerHTML='<div class="record"><h3>Track record</h3><p>Over '+r.games+' graded games, the model’s spread was off by '+r.model_mae.toFixed(1)+' points on average and picked the winner '+Math.round(r.model_winner_pct*100)+'% of the time.'+m+bw+'</p></div>';
+  el.innerHTML='<div class="record"><h3>Track record</h3><p>Over '+r.games+' graded games, the model’s spread was off by '+r.model_mae.toFixed(1)+' points on average and picked the winner '+Math.round(r.model_winner_pct*100)+'% of the time.'+m+bw+is+'</p></div>';
 }
 function render(){
   if(!data)return;

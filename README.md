@@ -10,7 +10,7 @@ A static website that refreshes itself every few minutes. For each upcoming NBA 
 
 ## How it works
 
-1. `.github/workflows/update.yml` runs on GitHub's servers every 5 minutes from 8 AM to 1 AM Central and saves its results to a separate `data` branch.
+1. `.github/workflows/update.yml` runs on GitHub's servers every 5 minutes, around the clock. Each run refreshes the data about once a minute and saves the results to a separate `data` branch.
 2. It runs `scripts/update.py`, which pulls the data, runs the model, and writes `docs/data.json`.
 3. The workflow saves the new data to a separate `data` branch (so the website is not rebuilt each time).
 4. GitHub Pages serves `docs/index.html`. The page reads the data branch every minute, and also asks ESPN directly every 30 seconds for the latest DraftKings lines and win chances.
@@ -24,6 +24,14 @@ You can also run it by hand: Actions tab, "Update NBA data", "Run workflow".
 3. Name it `ODDS_API_KEY` and paste the key.
 
 The next run picks it up. Each run uses one request, well inside the free monthly allowance.
+
+## Alerts (optional phone notifications)
+
+The page always shows a 24-hour alert list (new big model-versus-market gaps, and key players ruled out). For phone alerts, install the free ntfy app, subscribe to a long random topic name, and save that name as a repository secret called `NTFY_TOPIC`.
+
+## Checking the model
+
+`python scripts/backtest.py data/cache.json` replays past games, fitting only on earlier results, and reports how well the ratings predict margins for different settings.
 
 ## The model
 
@@ -49,6 +57,8 @@ GitHub emails the repository owner when a run fails. The site keeps showing the 
 ## Files
 
 - `scripts/update.py` fetches the data and runs the model
+- `scripts/backtest.py` tests the model on past games
+- `scripts/publish_data.sh` publishes the data files (used by the workflow)
 - `scripts/ratings.py` and `scripts/players.py` are the team-strength and player-impact models
 - `docs/index.html` is the website
 - `docs/data.json` is the latest output (written by the script)

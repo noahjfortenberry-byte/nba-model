@@ -68,7 +68,7 @@ def unique_games(schedules):
     return list(out.values())
 
 
-def fit_strength(games, current_season, today, k0=3.0, halflife=60.0, prev_weight=0.15, iters=80):
+def fit_strength(games, current_season, today, k0=3.0, halflife=60.0, prev_weight=0.10, iters=80):
     """Opponent-adjusted offense (off) and defense (def, points allowed above
     average; lower is better). net = off - def is the margin vs an average team."""
     if not games:
