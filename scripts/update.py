@@ -4,7 +4,6 @@
 Sources (all free, no key needed):
   - ESPN:      schedule, DraftKings lines, standings, team schedules, injuries
   - Kalshi:    prediction-market "wins by over N points" contracts
-  - Polymarket: prediction-market moneyline and spread contracts
 Optional:
   - The Odds API (set the ODDS_API_KEY secret) adds more sportsbooks.
 
@@ -22,7 +21,6 @@ from zoneinfo import ZoneInfo
 
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
 ESPN_V2 = "https://site.api.espn.com/apis/v2/sports/basketball/nba"
-POLY = "https://gamma-api.polymarket.com"
 KALSHI = "https://api.elections.kalshi.com/trade-api/v2"
 ODDS = "https://api.the-odds-api.com/v4"
 
@@ -45,6 +43,14 @@ MONTHS = {m: i + 1 for i, m in enumerate(
     ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"])}
 
 
+BROWSER_HEADERS = {
+    "User-Agent": ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+                   "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"),
+    "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "en-US,en;q=0.9",
+}
+
+
 def log(msg):
     print(msg, flush=True)
 
@@ -58,9 +64,7 @@ def http_json(url, tries=3, timeout=25):
     last = None
     for i in range(tries):
         try:
-            req = urllib.request.Request(url, headers={
-                "User-Agent": "Mozilla/5.0 (compatible; nba-model-site/1.0)",
-                "Accept": "application/json"})
+            req = urllib.request.Request(url, headers=BROWSER_HEADERS)
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return json.load(r), r.headers
         except Exception as e:  # noqa: BLE001
@@ -153,7 +157,7 @@ def espn_book(odds, home_abbr):
     """Return (provider, home_spread, total, home_prob) from ESPN's odds block."""
     if not odds:
         return None
-    provider = (odds.get("provider") or {}).get("displayName") or "DraftKings"
+    provider = ((odds.get("provider") or {}).get("displayName") or "DraftKings").replace(" ", "")
     spread = None
     line = ((odds.get("pointSpread") or {}).get("home") or {}).get("close", {}).get("line")
     if line not in (None, ""):
@@ -239,8 +243,13 @@ def load_injuries():
                 level = "Day-to-day"
             else:
                 level = (i.get("status") or "Unknown").title()
+            try:
+                age = (datetime.now(timezone.utc) - to_dt(i["date"])).days
+            except (KeyError, ValueError, TypeError):
+                age = None
             items.append({"name": ath.get("displayName", "Unknown"), "id": aid, "level": level,
-                          "detail": ((i.get("details") or {}).get("type") or "").lower()})
+                          "detail": ((i.get("details") or {}).get("type") or "").lower(),
+                          "age_days": age})
         out[str(team.get("id"))] = items
     return out
 
@@ -268,70 +277,6 @@ def implied_spread(points):
 def cover_point(team_is_home, line, p):
     """A team covers 'line' if its margin > -line. Convert to (x, P(home margin > x))."""
     return (-line, p) if team_is_home else (line, 1 - p)
-
-
-def load_polymarket():
-    events = []
-    for off in range(0, 800, 100):
-        d = j(f"{POLY}/events?tag_slug=nba&active=true&closed=false&limit=100&offset={off}")
-        if not d:
-            break
-        events += d
-        if len(d) < 100:
-            break
-    out = {}
-    for e in events:
-        m = re.match(r"^nba-([a-z]+)-([a-z]+)-(\d{4}-\d{2}-\d{2})$", e.get("slug", ""))
-        if m:
-            out.setdefault((code(m[1]), code(m[2])), []).append((m[3], e))
-    return out
-
-
-def poly_for_game(g, poly):
-    cands = poly.get((g["away"]["code"], g["home"]["code"]), [])
-    gdate = to_dt(g["start"]).astimezone(ET).date()
-    best = None
-    for d, e in cands:
-        diff = abs((datetime.strptime(d, "%Y-%m-%d").date() - gdate).days)
-        if diff <= 1 and (best is None or diff < best[0]):
-            best = (diff, e)
-    if not best:
-        return None
-    e = best[1]
-    home_nick, away_nick = g["home"]["name"].lower(), g["away"]["name"].lower()
-    points, vols, prob = [], [], None
-    for m in e.get("markets", []):
-        kind = m.get("sportsMarketType")
-        try:
-            prices = [float(x) for x in json.loads(m.get("outcomePrices") or "[]")]
-            outcomes = json.loads(m.get("outcomes") or "[]")
-        except (ValueError, TypeError):
-            continue
-        if len(prices) < 2:
-            continue
-        if kind == "moneyline":
-            for name, p in zip(outcomes, prices):
-                if name.lower() == home_nick:
-                    prob = p
-        elif kind == "spreads":
-            mm = re.match(r"Spread: (.+?) \(([+-]?\d+(?:\.\d+)?)\)", m.get("question", ""))
-            if not mm:
-                continue
-            team, line = mm[1].lower(), float(mm[2])
-            if team == home_nick:
-                is_home = True
-            elif team == away_nick:
-                is_home = False
-            else:
-                continue
-            points.append((cover_point(is_home, line, prices[0]), float(m.get("volume") or 0)))
-    liquid = [p for p, v in points if v >= 500]
-    use = liquid if len(liquid) >= 3 else [p for p, _ in points]
-    spread = implied_spread(use)
-    if spread is None and prob is None:
-        return None
-    return {"spread": spread, "home_prob": prob,
-            "url": f"https://polymarket.com/event/{e.get('slug')}"}
 
 
 def load_kalshi():
@@ -456,6 +401,9 @@ def injury_penalty(items, leaders):
         mult = STATUS_WEIGHT.get(it["level"])
         if mult is None:
             continue
+        # Long-term absences are already reflected in recent results, so count them half.
+        if (it.get("age_days") or 0) > 21 and it["level"] in ("Out", "Doubtful"):
+            mult *= 0.5
         if (it["id"] and it["id"] == scorer.get("id")) or it["name"] == scorer.get("name"):
             weight = max(1.0, 0.14 * (scorer.get("val") or 0))
         elif it["id"] in others:
@@ -554,14 +502,7 @@ def build_game(ev, ctx):
     k = kalshi_for_game(g, ctx["kalshi"])
     if k is not None:
         markets["Kalshi"] = k
-    pm = poly_for_game(g, ctx["poly"])
     links = {}
-    if pm:
-        if pm["spread"] is not None:
-            markets["Polymarket"] = pm["spread"]
-        if pm["home_prob"] is not None:
-            probs["Polymarket"] = round(pm["home_prob"], 3)
-        links["polymarket"] = pm["url"]
 
     # Head to head, most recent first (this season and last)
     h2h = []
@@ -657,7 +598,7 @@ def main():
     upcoming = [e for e in events if not e["status"]["type"].get("completed")]
     log(f"{len(upcoming)} upcoming/in-progress games, season {season}")
     ctx = {"season": season, "standings": load_standings(), "injuries": load_injuries(),
-           "poly": load_polymarket(), "kalshi": load_kalshi()}
+           "kalshi": load_kalshi()}
     ctx["odds_api"], remaining = load_odds_api()
     if not ctx["standings"]:
         raise RuntimeError("Standings came back empty; keeping the previous data")
@@ -673,7 +614,6 @@ def main():
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "season": season,
         "sources": {"kalshi_markets": sum(len(v) for v in ctx["kalshi"].values()),
-                    "polymarket_games": len(ctx["poly"]),
                     "odds_api": bool(os.environ.get("ODDS_API_KEY")),
                     "odds_api_requests_left": remaining},
         "constants": {"home_court": HOME_COURT, "back_to_back": BACK_TO_BACK,

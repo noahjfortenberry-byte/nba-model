@@ -4,7 +4,7 @@ import update as u
 
 
 class Tests(unittest.TestCase):
-    def test_polymarket_cavs_example(self):
+    def test_home_favorite_curve(self):
         # Cavs home, strikes from the live market: P(Cavs cover -N)
         pts = [u.cover_point(True, -5.5, .39), u.cover_point(True, -3.5, .455),
                u.cover_point(True, -2.5, .485), u.cover_point(True, -1.5, .53)]
@@ -49,6 +49,12 @@ class Tests(unittest.TestCase):
         pen, shown = u.injury_penalty(items, leaders)
         self.assertAlmostEqual(pen, 3.5 + 0.5 * 0.35)
         self.assertEqual(shown[0]["name"], "Star")
+
+    def test_long_term_injury_discount(self):
+        leaders = {"pointsPerGame": {"id": "1", "name": "Star", "val": 25.0}}
+        fresh = [{"name": "Star", "id": "1", "level": "Out", "detail": "", "age_days": 2}]
+        old = [{"name": "Star", "id": "1", "level": "Out", "detail": "", "age_days": 60}]
+        self.assertAlmostEqual(u.injury_penalty(old, leaders)[0], u.injury_penalty(fresh, leaders)[0] * 0.5)
 
     def test_kalshi_ticker_and_game(self):
         kal = {("TOR", "HOU"): {__import__("datetime").date(2026, 12, 1): [

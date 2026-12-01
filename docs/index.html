@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NBA Game Models</title>
 <meta name="description" content="Daily NBA game models: projected spreads compared with sportsbook and prediction market lines, plus matchup history, injuries, and situational edges.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23a3a8ae' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap">
 <style>
 :root{--paper:#fff;--ink:#000;--mute:#5c5f63;--rule:#d5d7da;--chrome:linear-gradient(180deg,#fafafa 0%,#c3c6ca 47%,#e8e9eb 53%,#8d9298 100%);--disc:radial-gradient(circle at 32% 28%,#fff 0,#eceef0 12%,#a3a8ae 40%,#3a3d41 72%,#cfd2d5 100%);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -70,8 +71,8 @@ footer p{margin:0 0 10px}
 <div id="record"></div>
 <footer>
 <p>Spreads are for the home team, and a negative number means the home team is favored. The model gap is the model spread minus the average of all market lines.</p>
-<p>The model starts from each team’s average scoring margin (blended with its last 10 games), then adds home court, rest, and injuries. Injury impact is a rough estimate based on a player’s status and whether he leads his team in scoring, rebounds, or assists. Prediction market spreads are the point where the market’s chance of covering crosses 50%.</p>
-<p>Data from ESPN (schedule, DraftKings lines, injuries, standings), Kalshi, and Polymarket. Gambling problem? Call 1-800-GAMBLER.</p>
+<p>The model starts from each team’s average scoring margin (blended with its last 10 games), then adds home court, rest, and injuries. Injury impact is a rough estimate based on a player’s status and whether he leads his team in scoring, rebounds, or assists. The Kalshi spread is the point where the market’s chance of covering crosses 50%.</p>
+<p>Data from ESPN (schedule, DraftKings lines, injuries, standings) and Kalshi. Lines usually appear a day or less before tip-off, so later games may show the model alone. Gambling problem? Call 1-800-GAMBLER.</p>
 </footer>
 </main>
 <script>
@@ -94,7 +95,7 @@ function ladder(g,i){
   var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Spread lines for '+esc(g.away.name)+' at '+esc(g.home.name)+'">';
   s+='<defs><linearGradient id="ch'+i+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fafafa"/><stop offset=".47" stop-color="#b9bdc2"/><stop offset=".53" stop-color="#e8e9eb"/><stop offset="1" stop-color="#7f858b"/></linearGradient></defs>';
   s+='<rect x="'+L+'" y="69" width="'+(W-L-20)+'" height="5" fill="url(#ch'+i+')" stroke="var(--ink)" stroke-width=".6"/>';
-  s+='<text x="0" y="48" font-size="13" fill="var(--mute)">Sportsbooks</text><text x="0" y="76" font-size="13" fill="var(--ink)" font-weight="600">Model</text><text x="0" y="104" font-size="13" fill="var(--mute)">Markets</text>';
+  s+='<text x="0" y="48" font-size="13" fill="var(--mute)">Sportsbooks</text><text x="0" y="76" font-size="13" fill="var(--ink)" font-weight="600">Model</text><text x="0" y="104" font-size="13" fill="var(--mute)">Kalshi</text>';
   for(var t=Math.ceil(lo);t<=hi;t++){s+='<text x="'+X(t)+'" y="146" text-anchor="middle" font-size="12" fill="var(--mute)">'+(t<0?"−"+Math.abs(t):t)+'</text>'}
   var seen={};
   Object.keys(g.books).forEach(function(k){var v=g.books[k];seen['b'+v]=seen['b'+v]||0;var cy=44-seen['b'+v]*14;seen['b'+v]++;s+='<circle cx="'+X(v)+'" cy="'+cy+'" r="5.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"><title>'+esc(k)+' '+fmt(v)+'</title></circle>'});
@@ -107,8 +108,8 @@ function timeStr(iso){return new Date(iso).toLocaleTimeString([], {hour:'numeric
 function dayKey(iso){return new Date(iso).toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'})}
 function card(g,i){
   var h=g.home,a=g.away;
-  var lines=Object.keys(g.books).map(function(k){return '<span>'+esc(k)+' '+fmt(g.books[k])+'</span>'}).concat(Object.keys(g.markets).map(function(k){var link=k==='Polymarket'&&g.links&&g.links.polymarket;return '<span>'+(link?'<a href="'+esc(link)+'" target="_blank" rel="noopener">'+esc(k)+'</a>':esc(k))+' '+fmt(g.markets[k])+'</span>'})).join('');
-  var pHome=g.model?g.model.p_home:(g.probs.Polymarket!==undefined?g.probs.Polymarket:(g.probs.DraftKings!==undefined?g.probs.DraftKings:null));
+  var lines=Object.keys(g.books).map(function(k){return '<span>'+esc(k)+' '+fmt(g.books[k])+'</span>'}).concat(Object.keys(g.markets).map(function(k){return '<span>'+esc(k)+' '+fmt(g.markets[k])+'</span>'})).join('');
+  var pHome=g.model?g.model.p_home:(g.probs.DraftKings!==undefined?g.probs.DraftKings:null);
   var probHtml='';
   if(pHome!==null){var hp=Math.round(pHome*100);probHtml='<div class="prob"><div class="probbar" role="img" aria-label="Home win probability '+hp+' percent"><i class="away" style="width:'+(100-hp)+'%"></i><i style="width:'+hp+'%"></i></div><div class="problabels"><span>'+esc(a.name)+' '+(100-hp)+'%</span><span>'+esc(h.name)+' '+hp+'%</span></div></div>'}
   var stats='<div class="stats"><div><small>Model spread</small><b>'+(g.model?esc(h.abbr)+' '+fmt(g.model.spread):'n/a')+'</b></div><div><small>Market average</small><b>'+(g.mkt!==null?esc(h.abbr)+' '+fmt(g.mkt):'n/a')+'</b></div><div><small>Model gap</small><b>'+(g.gap!==null?fmt(g.gap):'n/a')+'</b></div></div>';
@@ -151,7 +152,8 @@ btn.addEventListener('click',function(){sorted=!sorted;render()});
 fetch('data.json?t='+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
   data=d;data.games.forEach(prep);
   var when=new Date(d.generated_at);
-  document.getElementById('updated').textContent=data.games.length+' upcoming games · updated '+when.toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+  var stale=(Date.now()-when.getTime())>30*3600*1000;
+  document.getElementById('updated').textContent=data.games.length+' upcoming games · updated '+when.toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit',timeZoneName:'short'})+(stale?' · this data may be out of date':'');
   render();record(d.track_record);
 }).catch(function(){document.getElementById('updated').textContent='Could not load the latest data.';box.innerHTML='<p class="empty">The data file could not be loaded. Try refreshing in a minute.</p>'});
 })();

@@ -4,7 +4,7 @@ A static website that rebuilds itself twice a day. For each upcoming NBA game it
 
 - the model's projected spread and win probability
 - sportsbook lines (DraftKings from ESPN, plus more books if you add an Odds API key)
-- prediction market lines from Kalshi and Polymarket
+- prediction market lines from Kalshi
 - recent head-to-head results, injuries, and each team's advantages and disadvantages
 - a running track record of how the model's projections did against actual results
 
@@ -35,7 +35,7 @@ Projected home margin = (home strength - away strength) + home court + rest + in
 - Injuries: each injured player costs points based on status (out, doubtful, questionable) and whether he leads his team in scoring, rebounds, or assists. This is the roughest part.
 - Win probability: a normal curve with a 12-point standard deviation.
 
-Prediction market spreads are the point where the market's chance of covering crosses 50%.
+The Kalshi spread is the point where the market's chance of covering crosses 50%.
 
 Edit the constants at the top of `scripts/update.py` to change the model.
 
