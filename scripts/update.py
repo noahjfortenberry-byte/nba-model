@@ -19,8 +19,13 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import players as pl  # noqa: E402
+import ratings as rt  # noqa: E402
+
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
 ESPN_V2 = "https://site.api.espn.com/apis/v2/sports/basketball/nba"
+ESPN_COMMON = "https://site.api.espn.com/apis/common/v3/sports/basketball/nba"
 KALSHI = "https://api.elections.kalshi.com/trade-api/v2"
 ODDS = "https://api.the-odds-api.com/v4"
 
@@ -32,7 +37,9 @@ DAYS_AHEAD = 3  # today plus the next two days
 HOME_COURT = 2.3
 BACK_TO_BACK = -2.0
 EXTRA_REST = 0.5  # 3+ days off
-GAME_SD = 12.0  # standard deviation of an NBA game margin
+GAME_SD = 12.0
+TOTAL_INJURY_SHARE = 0.25  # share of injury points assumed to come out of scoring (unvalidated)
+BLEND_DEFAULT = 0.3  # weight on the market in the best estimate until enough games are graded  # standard deviation of an NBA game margin
 STATUS_WEIGHT = {"Out": 1.0, "Doubtful": 0.75, "Questionable": 0.35,
                  "Day-to-day": 0.3, "Probable": 0.1}
 SEVERITY = ["Out", "Doubtful", "Questionable", "Day-to-day", "Probable"]
@@ -180,6 +187,7 @@ def load_standings():
             s = {x["name"]: x for x in e.get("stats", [])}
             w, l = num(s.get("wins"), 0), num(s.get("losses"), 0)
             out[str(e["team"]["id"])] = {
+                "abbr": code(e["team"].get("abbreviation", "")),
                 "gp": w + l, "wins": w, "losses": l,
                 "diff": num(s.get("differential"), 0.0),
                 "pf": num(s.get("avgPointsFor")), "pa": num(s.get("avgPointsAgainst")),
@@ -236,6 +244,44 @@ def load_schedule(tid, season):
     games.sort(key=lambda g: g["date"])
     _cache[key] = {"t": time.time(), "games": games}
     return games
+
+
+def load_players():
+    """Per-player value estimates from ESPN season stats (one request)."""
+    data = j(f"{ESPN_COMMON}/statistics/byathlete?region=us&lang=en&contentorg=espn&isqualified=false"
+             f"&page=1&limit=700&sort=general.avgMinutes%3Adesc&season={CURRENT_SEASON[0]}&seasontype=2")
+    return pl.build_values(pl.parse_byathlete(data)) if data else {}
+
+
+def load_summary(event_id):
+    """ESPN's own matchup predictor, ATS records and season series."""
+    data = j(f"{ESPN}/summary?event={event_id}")
+    out = {}
+    if not data:
+        return out
+    try:
+        pred = data.get("predictor") or {}
+        hp = num((pred.get("homeTeam") or {}).get("gameProjection"))
+        if hp is not None:
+            out["bpi_home"] = hp / 100.0
+    except (AttributeError, TypeError):
+        pass
+    try:
+        ats = []
+        for t in data.get("againstTheSpread", []):
+            recs = t.get("records") or []
+            txt = next((r.get("summary") for r in recs if r.get("type") in ("ats", "total", None) and r.get("summary")), None)
+            ats.append({"team": (t.get("team") or {}).get("abbreviation"), "ats": txt})
+        out["ats"] = ats
+    except (AttributeError, TypeError):
+        pass
+    try:
+        ss = data.get("seasonseries") or []
+        if ss:
+            out["series"] = ss[0].get("summary") or ss[0].get("description")
+    except (AttributeError, TypeError, IndexError):
+        pass
+    return out
 
 
 def load_injuries():
@@ -497,6 +543,35 @@ def injury_penalty(items, leaders):
     return min(total, 9.0), shown
 
 
+def injury_impact(items, pvals, leaders):
+    """Player-level injury cost in margin points. Uses each player's estimated
+    value when known; otherwise falls back to the leader-based guess."""
+    total, shown, key = 0.0, [], []
+    fallback_items = []
+    for it in items:
+        mult = STATUS_WEIGHT.get(it["level"])
+        if mult is None:
+            continue
+        if (it.get("age_days") or 0) > 21 and it["level"] in ("Out", "Doubtful"):
+            mult *= 0.5
+        pv = pvals.get(it["id"]) if it["id"] else None
+        shown.append(it)
+        if pv is not None:
+            cost = pv["value"] * mult
+            total += cost
+            if cost >= 0.4:
+                key.append({"name": it["name"], "level": it["level"], "points": round(cost, 1),
+                            "ppg": pv["ppg"], "mpg": pv["mpg"]})
+        else:
+            fallback_items.append(it)
+    if fallback_items:
+        extra, _ = injury_penalty(fallback_items, leaders)
+        total += extra
+    shown.sort(key=lambda i: SEVERITY.index(i["level"]) if i["level"] in SEVERITY else 9)
+    key.sort(key=lambda k: -k["points"])
+    return min(total, 12.0), shown, key
+
+
 def phi(x):
     return 0.5 * (1 + math.erf(x / math.sqrt(2)))
 
@@ -556,16 +631,59 @@ def build_game(ev, ctx):
     r_h, l10_h = team_rating(st_h, sch_h)
     r_a, l10_a = team_rating(st_a, sch_a)
     rest_h, rest_a = rest_info(sch_h, g["start"]), rest_info(sch_a, g["start"])
-    inj_h, items_h = injury_penalty(ctx["injuries"].get(home["id"], []), home["leaders"])
-    inj_a, items_a = injury_penalty(ctx["injuries"].get(away["id"], []), away["leaders"])
+    inj_h, items_h, key_h = injury_impact(ctx["injuries"].get(home["id"], []), ctx["pvals"], home["leaders"])
+    inj_a, items_a, key_a = injury_impact(ctx["injuries"].get(away["id"], []), ctx["pvals"], away["leaders"])
+
+    # Strength: opponent-adjusted when we have the league's results, else simple margin
+    strength = ctx.get("strength") or {}
+    S = strength.get("teams", {})
+    adjusted = home["id"] in S and away["id"] in S
+    hca = strength.get("hca", HOME_COURT) if adjusted else HOME_COURT
+    hca = max(1.0, min(4.0, hca))
+    if adjusted:
+        rating_diff = S[home["id"]]["net"] - S[away["id"]]["net"]
+    elif r_h is not None and r_a is not None:
+        rating_diff = r_h - r_a
+    else:
+        rating_diff = None
+
+    # Schedule spots (rest, density, travel, altitude), with fitted weights
+    spots = {"home": [], "away": []}
+    sched_effect = None
+    if ctx.get("team_lists") and home["id"] in ctx["team_lists"] and away["id"] in ctx["team_lists"]:
+        try:
+            feats = {}
+            for key, team, opp in (("home", home, away), ("away", away, home)):
+                lst = list(ctx["team_lists"][team["id"]])
+                lst = [x for x in lst if x["date"] < g["start"]]
+                lst.append({"date": g["start"], "opp": opp["id"], "home": key == "home"})
+                feats[key] = rt.team_features(lst, len(lst) - 1, team["id"], ctx["loc"])
+            vec = rt.game_vector(feats["home"], feats["away"], rt.ALTITUDE.get(home["abbr"], 0.0))
+            sched_effect = sum(b * x for b, x in zip(ctx["effects"], vec))
+            spots["home"] = rt.describe_spots(feats["home"], True, home["abbr"])
+            spots["away"] = rt.describe_spots(feats["away"], False, home["abbr"])
+        except (KeyError, IndexError, ValueError):
+            sched_effect = None
+    if sched_effect is None:
+        sched_effect = rest_effect(rest_h) - rest_effect(rest_a)
 
     model = None
-    if r_h is not None and r_a is not None:
-        parts = {"rating": round(r_h - r_a, 2), "home_court": HOME_COURT,
-                 "rest": round(rest_effect(rest_h) - rest_effect(rest_a), 2),
-                 "injuries": round(inj_a - inj_h, 2)}
+    totals = None
+    if rating_diff is not None:
+        parts = {"rating": round(rating_diff, 2), "home_court": round(hca, 2),
+                 "rest": round(sched_effect, 2), "injuries": round(inj_a - inj_h, 2)}
         margin = sum(parts.values())
-        model = {"spread": round(-margin, 1), "p_home": round(phi(margin / GAME_SD), 3), "parts": parts}
+        sd = ctx.get("game_sd", GAME_SD)
+        model = {"spread": round(-margin, 1), "p_home": round(phi(margin / sd), 3), "parts": parts}
+        if adjusted:
+            mu = strength["mu"]
+            sh, sa = S[home["id"]], S[away["id"]]
+            raw_total = 2 * mu + sh["off"] + sa["def"] + sa["off"] + sh["def"]
+            # points lost from missing players show up partly as lower scoring
+            totals = round(raw_total - TOTAL_INJURY_SHARE * (inj_h + inj_a), 1)
+            model["total"] = totals
+            model["strength"] = {"home": {k: round(v, 1) for k, v in sh.items()},
+                                 "away": {k: round(v, 1) for k, v in sa.items()}}
 
     books, probs = {}, {}
     eb = espn_book(g["odds"], home["abbr"])
@@ -587,6 +705,9 @@ def build_game(ev, ctx):
     kp = kalshi_ml_for_game(g, ctx["kalshi_ml"])
     if kp is not None:
         probs["Kalshi"] = round(kp, 3)
+    summary = load_summary(g["id"]) if g["state"] == "pre" else {}
+    if summary.get("bpi_home") is not None:
+        probs["ESPN BPI"] = round(summary["bpi_home"], 3)
 
     # Head to head, most recent first (this season and last)
     h2h = []
@@ -621,6 +742,8 @@ def build_game(ev, ctx):
         "home": team_out(home), "away": team_out(away),
         "model": model, "books": books, "markets": markets, "probs": probs,
         "total": total, "h2h": h2h, "links": links,
+        "context": {"spots": spots, "key_out": {"home": key_h, "away": key_a},
+                    "ats": summary.get("ats"), "series": summary.get("series")},
         "rest": {"home": rest_h, "away": rest_a},
         "injuries": {"home": [fmt_inj(i) for i in items_h], "away": [fmt_inj(i) for i in items_a]},
         "edges": edges,
@@ -674,11 +797,71 @@ def update_track_record(games, season):
         if withm:
             rec["market_mae"] = round(sum(abs(p["market"] + p["margin"]) for p in withm) / len(withm), 2)
             rec["market_games"] = len(withm)
+        bw = tune_blend(graded)
+        if bw is not None:
+            rec["blend_weight"] = bw
         rec["model_winner_pct"] = round(sum(1 for p in graded if (p["model"] < 0) == (p["margin"] > 0)) / len(graded), 3)
     return rec
 
 
 # --------------------------------------------------------------------------
+def fit_league(standings, season):
+    """Fit team strength and schedule effects from every team's results."""
+    out = {"strength": None, "team_lists": None, "effects": None, "loc": {}, "game_sd": GAME_SD, "league": None}
+    try:
+        schedules = {}
+        for tid in standings:
+            for sn in (season, season - 1):
+                lst = load_schedule(tid, sn)
+                if lst:
+                    schedules[(tid, sn)] = lst
+        games = rt.unique_games(schedules)
+        if len(games) < 100:
+            return out
+        today = datetime.now(timezone.utc)
+        strength = rt.fit_strength(games, season, today)
+        code_of = {tid: s["abbr"] for tid, s in standings.items()}
+        loc = {tid: rt.COORDS[c] for tid, c in code_of.items() if c in rt.COORDS}
+        team_lists = rt.build_team_lists(schedules)
+        beta, sd_resid, rows = rt.fit_effects(games, strength, team_lists, loc, code_of)
+        out.update({"strength": strength, "team_lists": team_lists, "effects": beta, "loc": loc,
+                    "game_sd": max(11.0, min(14.0, sd_resid))})
+        out["league"] = {
+            "games_used": len(games), "home_court": round(strength["hca"], 2),
+            "avg_points": round(strength["mu"], 1), "residual_sd": round(sd_resid, 2),
+            "effects": {n: round(b, 2) for n, b in zip(rt.FEATURES, beta)},
+            "teams": {code_of[t]: {k: round(v, 1) for k, v in d.items()}
+                      for t, d in strength["teams"].items() if t in code_of}}
+    except Exception as e:  # noqa: BLE001 - fall back to the simple model
+        log(f"WARN ratings fit failed: {e!r}")
+    return out
+
+
+def add_blend(games, record):
+    """Best estimate: model blended with the market average. The weight is
+    refit from graded games once there are enough, otherwise BLEND_DEFAULT."""
+    w = record.get("blend_weight", BLEND_DEFAULT)
+    for g in games:
+        vals = list(g["books"].values()) + list(g["markets"].values())
+        if g["model"] and vals:
+            mkt = sum(vals) / len(vals)
+            g["best"] = {"spread": round((1 - w) * g["model"]["spread"] + w * mkt, 1), "weight": round(w, 2)}
+
+
+def tune_blend(graded):
+    """Pick the market weight (0..1) that minimizes error on graded games."""
+    rows = [p for p in graded if p["market"] is not None]
+    if len(rows) < 30:
+        return None
+    best, best_err = BLEND_DEFAULT, None
+    for k in range(0, 21):
+        w = k / 20
+        err = sum(abs((1 - w) * p["model"] + w * p["market"] + p["margin"]) for p in rows) / len(rows)
+        if best_err is None or err < best_err - 1e-9:
+            best, best_err = w, err
+    return round(best, 2)
+
+
 def main():
     load_cache()
     events, season = load_scoreboard()
@@ -690,6 +873,9 @@ def main():
     ctx["odds_api"], remaining = load_odds_api()
     if not ctx["standings"]:
         raise RuntimeError("Standings came back empty; keeping the previous data")
+    ctx["pvals"] = load_players()
+    ctx.update(fit_league(ctx["standings"], season))
+    log(f"Ratings from {(ctx['strength'] or {}).get('n', 0)} games; player values for {len(ctx['pvals'])} players")
     games = []
     for ev in upcoming:
         try:
@@ -699,6 +885,7 @@ def main():
     games.sort(key=lambda g: g["start"])
     save_cache()
     record = update_track_record(games, season)
+    add_blend(games, record)
     out = {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "season": season,
@@ -708,6 +895,7 @@ def main():
         "constants": {"home_court": HOME_COURT, "back_to_back": BACK_TO_BACK,
                       "game_sd": GAME_SD},
         "track_record": record,
+        "league": ctx.get("league"),
         "games": games,
     }
     with open(os.path.join(ROOT, "docs", "data.json"), "w") as f:

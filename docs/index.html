@@ -34,7 +34,7 @@ h2{margin:0;font-size:clamp(1.6rem,4.5vw,2.2rem);font-weight:400;line-height:1.1
 .probbar i{display:block;background:var(--ink)}
 .probbar i.away{background:var(--chrome);border:1px solid var(--ink);border-right:0}
 .problabels{display:flex;justify-content:space-between;color:var(--mute);font-size:.92rem;margin-top:4px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 6px;border-top:1px solid var(--rule)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:18px 0 6px;border-top:1px solid var(--rule)}
 .stats div{padding:12px 12px 0 0}
 .stats small{display:block;color:var(--mute);font-size:.88rem}
 .stats b{font-size:1.9rem;font-weight:300;line-height:1.1}
@@ -74,7 +74,7 @@ footer p{margin:0 0 10px}
 <div id="record"></div>
 <footer>
 <p>Spreads are for the home team, and a negative number means the home team is favored. The model gap is the model spread minus the average of all market lines.</p>
-<p>The model starts from each team’s average scoring margin (blended with its last 10 games), then adds home court, rest, and injuries. Injury impact is a rough estimate based on a player’s status and whether he leads his team in scoring, rebounds, or assists. The Kalshi spread is the point where the market’s chance of covering crosses 50%.</p>
+<p>The model rates every team’s offense and defense from all of this season’s results (plus a light weight on last season), adjusts for the strength of opponents faced, and weights recent games more. It adds home court and schedule spots (back-to-backs, dense stretches, travel, altitude), with the size of each effect learned from past games. Injuries are priced player by player from each player’s per-minute production and minutes; those conversion factors are estimates and have not been validated. Best estimate blends the model with the market average, and the blend weight is refit from the track record once enough games are graded. Win chances from ESPN’s own predictor (BPI) are shown when available. The Kalshi spread is the point where the market’s chance of covering crosses 50%.</p>
 <p>Data from ESPN (schedule, DraftKings lines, injuries, standings) and Kalshi. Sportsbook lines and win chances refresh every 30 seconds straight from ESPN. Kalshi and the model refresh about every 5 minutes. Lines usually appear a day or less before tip-off, so later games may show the model alone. Gambling problem? Call 1-800-GAMBLER.</p>
 </footer>
 </main>
@@ -94,6 +94,8 @@ function prep(g){
   g.all=vals(g.books).concat(vals(g.markets));
   g.mkt=g.all.length?avg(g.all):null;
   g.gap=(g.model&&g.mkt!==null)?Math.round((g.model.spread-g.mkt)*10)/10:null;
+  var w=g.best&&g.best.weight!==undefined?g.best.weight:0.3;
+  g.bestSpread=(g.model&&g.mkt!==null)?Math.round(((1-w)*g.model.spread+w*g.mkt)*10)/10:null;
 }
 /* ---------- live ESPN lines ---------- */
 function am(s){var v=parseFloat(String(s).replace('+',''));if(isNaN(v))return null;return v>0?100/(v+100):-v/(-v+100)}
@@ -170,12 +172,32 @@ function ul(a,empty){return a&&a.length?'<ul>'+a.map(function(x){return '<li>'+e
 function timeStr(iso){return new Date(iso).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',timeZoneName:'short'})}
 function dayKey(iso){return new Date(iso).toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'})}
 function details(g){
-  var h=g.home,a=g.away,parts='';
-  if(g.model){var p=g.model.parts;parts='<h3>How the model got there</h3><ul><li>Team strength: '+fmt(p.rating)+' for '+esc(h.abbr)+'</li><li>Home court: '+fmt(p.home_court)+'</li><li>Rest: '+fmt(p.rest)+'</li><li>Injuries: '+fmt(p.injuries)+'</li></ul>'}
+  var h=g.home,a=g.away,parts='',c=g.context||{};
+  if(g.model){
+    var p=g.model.parts,st=g.model.strength;
+    parts='<h3>How the model got there</h3><ul><li>Team strength: '+fmt(p.rating)+' for '+esc(h.abbr)+' (opponent-adjusted)</li><li>Home court: '+fmt(p.home_court)+'</li><li>Schedule spots: '+fmt(p.rest)+'</li><li>Injuries: '+fmt(p.injuries)+'</li></ul>';
+    if(st)parts+='<h3>Strength breakdown</h3><p class="muted" style="margin:0 0 4px">Points per game vs an average opponent</p><ul><li>'+esc(a.abbr)+': offense '+fmt(st.away.off)+', defense '+fmt(-st.away.def)+'</li><li>'+esc(h.abbr)+': offense '+fmt(st.home.off)+', defense '+fmt(-st.home.def)+'</li></ul>';
+  }
+  var ko=c.key_out||{home:[],away:[]};
+  function outList(arr,t){return arr&&arr.length?'<p class="muted" style="margin:0 0 2px">'+esc(t.name)+'</p><ul>'+arr.map(function(k){return '<li>'+esc(k.name)+' ('+esc(k.level.toLowerCase())+', '+k.ppg+' ppg): about '+k.points.toFixed(1)+' points</li>'}).join('')+'</ul>':''}
+  var keyOut=outList(ko.away,a)+outList(ko.home,h);
+  var sp=c.spots||{home:[],away:[]};
+  var spots=(sp.away.length||sp.home.length)?'<h3>Schedule spots</h3>'+(sp.away.length?'<p class="muted" style="margin:0 0 2px">'+esc(a.name)+'</p>'+ul(sp.away):'')+(sp.home.length?'<p class="muted" style="margin:0 0 2px">'+esc(h.name)+'</p>'+ul(sp.home):''):'';
+  var extra='';
+  if(c.series)extra+='<li>Season series: '+esc(c.series)+'</li>';
+  (c.ats||[]).forEach(function(t){if(t.ats)extra+='<li>'+esc(t.team||'')+' against the spread: '+esc(t.ats)+'</li>'});
+  extra=extra?'<h3>Betting context</h3><ul>'+extra+'</ul>':'';
   function team(t,side){var e=g.edges[side];return '<div><h3>'+esc(t.name)+'</h3><p class="muted" style="margin:0 0 4px">Advantages</p>'+ul(e.adv,'Nothing notable')+'<p class="muted" style="margin:0 0 4px">Disadvantages</p>'+ul(e.dis,'Nothing notable')+'</div>'}
-  return '<details data-id="'+esc(g.id)+'"'+(opened[g.id]?' open':'')+'><summary>Matchup details</summary><div class="cols"><div><h3>Recent meetings</h3>'+ul(g.h2h,'No meetings in the last two seasons')+parts+'</div>'+
-  '<div><h3>Injuries</h3><p class="muted" style="margin:0 0 2px">'+esc(a.name)+'</p>'+ul(g.injuries.away,'No injuries reported')+'<p class="muted" style="margin:0 0 2px">'+esc(h.name)+'</p>'+ul(g.injuries.home,'No injuries reported')+'</div>'+
+  return '<details data-id="'+esc(g.id)+'"'+(opened[g.id]?' open':'')+'><summary>Matchup details</summary><div class="cols"><div><h3>Recent meetings</h3>'+ul(g.h2h,'No meetings in the last two seasons')+parts+extra+'</div>'+
+  '<div><h3>Injuries</h3><p class="muted" style="margin:0 0 2px">'+esc(a.name)+'</p>'+ul(g.injuries.away,'No injuries reported')+'<p class="muted" style="margin:0 0 2px">'+esc(h.name)+'</p>'+ul(g.injuries.home,'No injuries reported')+(keyOut?'<h3>Estimated cost of missing players</h3>'+keyOut:'')+spots+'</div>'+
   team(a,'away')+team(h,'home')+'</div></details>';
+}
+function totalLine(g){
+  var t=g.model&&g.model.total,dk=g.total;
+  if(t===undefined||t===null)return '';
+  var s='Projected total '+t.toFixed(1);
+  if(dk!==null&&dk!==undefined){var d=Math.round((t-dk)*10)/10;s+=' · DraftKings total '+dk+' · '+(Math.abs(d)<1?'in line':'model is '+Math.abs(d).toFixed(1)+' '+(d>0?'higher':'lower'))}
+  return '<p class="probsrc muted">'+s+'</p>';
 }
 function card(g,i){
   var h=g.home,a=g.away;
@@ -191,11 +213,11 @@ function card(g,i){
   if(pHome!==null){
     var hp=Math.round(pHome*100),srcs=[];
     if(g.model)srcs.push('Model '+pct(g.model.p_home));
-    ['DraftKings','Kalshi'].forEach(function(k){if(g.probs[k]!==undefined)srcs.push(k+' '+pct(g.probs[k]))});
+    ['DraftKings','Kalshi','ESPN BPI'].forEach(function(k){if(g.probs[k]!==undefined)srcs.push(k+' '+pct(g.probs[k]))});
     probHtml='<div class="prob"><div class="probbar" role="img" aria-label="Home win probability '+hp+' percent"><i class="away" style="width:'+(100-hp)+'%"></i><i style="width:'+hp+'%"></i></div><div class="problabels"><span>'+esc(a.name)+' '+(100-hp)+'%</span><span>'+esc(h.name)+' '+hp+'%</span></div></div>'+
     '<p class="probsrc">'+esc(h.name)+' win chance: '+srcs.join(' · ')+'</p>';
   }
-  var stats='<div class="stats"><div><small>Model spread</small><b>'+(g.model?esc(h.abbr)+' '+fmt(g.model.spread):'n/a')+'</b></div><div><small>Market average</small><b>'+(g.mkt!==null?esc(h.abbr)+' '+fmt(g.mkt):'n/a')+'</b></div><div><small>Model gap</small><b>'+(g.gap!==null?fmt(g.gap):'n/a')+'</b></div></div>';
+  var stats='<div class="stats"><div><small>Model spread</small><b>'+(g.model?esc(h.abbr)+' '+fmt(g.model.spread):'n/a')+'</b></div><div><small>Market average</small><b>'+(g.mkt!==null?esc(h.abbr)+' '+fmt(g.mkt):'n/a')+'</b></div><div><small>Model gap</small><b>'+(g.gap!==null?fmt(g.gap):'n/a')+'</b></div>'+(g.bestSpread!==null?'<div><small>Best estimate</small><b>'+esc(h.abbr)+' '+fmt(g.bestSpread)+'</b></div>':'')+'</div>'+totalLine(g);
   var big=g.gap!==null&&Math.abs(g.gap)>=1,edge;
   if(g.gap===null)edge='Not enough data for a model-versus-market comparison yet.';
   else if(big)edge='The model likes the '+esc(g.gap>0?a.name:h.name)+' by '+Math.abs(g.gap).toFixed(1)+' points more than the market does.';
@@ -207,13 +229,14 @@ function card(g,i){
 function record(r){
   var el=document.getElementById('record');
   if(!r||!r.games){el.innerHTML='<div class="record"><h3>Track record</h3><p class="muted">The site saves every projection and grades it after the game. Results will show here once games have finished.</p></div>';return}
+  var bw=r.blend_weight!==undefined?' The best-estimate blend currently puts '+Math.round(r.blend_weight*100)+'% weight on the market.':'';
   var m=r.market_mae!==undefined?' The market average’s was '+r.market_mae.toFixed(1)+' over '+r.market_games+' games.':'';
-  el.innerHTML='<div class="record"><h3>Track record</h3><p>Over '+r.games+' graded games, the model’s spread was off by '+r.model_mae.toFixed(1)+' points on average and picked the winner '+Math.round(r.model_winner_pct*100)+'% of the time.'+m+'</p></div>';
+  el.innerHTML='<div class="record"><h3>Track record</h3><p>Over '+r.games+' graded games, the model’s spread was off by '+r.model_mae.toFixed(1)+' points on average and picked the winner '+Math.round(r.model_winner_pct*100)+'% of the time.'+m+bw+'</p></div>';
 }
 function render(){
   if(!data)return;
   var games=data.games.filter(function(g){return g.state!=='post'});
-  var sig=JSON.stringify([sorted,games.map(function(g){return [g.id,g.state,g.books,g.markets,g.probs,g.model&&g.model.spread,g.live&&[g.live.homeScore,g.live.awayScore,g.live.detail]]})]);
+  var sig=JSON.stringify([sorted,games.map(function(g){return [g.id,g.state,g.books,g.markets,g.probs,g.model&&g.model.spread,g.bestSpread,g.live&&[g.live.homeScore,g.live.awayScore,g.live.detail]]})]);
   if(sig===lastSig)return;lastSig=sig;
   if(!games.length){box.innerHTML='<p class="empty">No upcoming NBA games found right now. This page refreshes on its own during the season.</p>';btn.hidden=true;return}
   btn.hidden=false;

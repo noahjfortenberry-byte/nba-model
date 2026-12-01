@@ -27,17 +27,20 @@ The next run picks it up. Each run uses one request, well inside the free monthl
 
 ## The model
 
-Projected home margin = (home strength - away strength) + home court + rest + injuries.
+Projected home margin = team strength difference + home court + schedule spots + injuries.
 
-- Strength: season average scoring margin (pulled toward zero early in the season), blended with the last 10 games.
-- Home court: +2.3 points.
-- Rest: -2.0 points for the second game in two nights, +0.5 for two or more days off.
-- Injuries: each injured player costs points based on status (out, doubtful, questionable) and whether he leads his team in scoring, rebounds, or assists. This is the roughest part.
-- Win probability: a normal curve with a 12-point standard deviation.
+- Strength (`scripts/ratings.py`): offense and defense ratings for all 30 teams, fitted from every game this season (last season counts lightly), adjusted for opponent strength, with recent games weighted more.
+- Home court: fitted from the same games.
+- Schedule spots: back-to-backs, rest, dense stretches, travel miles and altitude. Each effect is learned from past games with a ridge regression pulled toward sensible priors.
+- Injuries (`scripts/players.py`): each player's per-minute production versus a replacement player, times his minutes, scaled by injury status. The conversion constants are estimates, not validated.
+- Projected total: from the offense and defense ratings.
+- Best estimate: model blended with the market average; the weight is refit from the track record after 30 graded games (30% until then).
+- ESPN's own predictor (BPI) is shown as an extra win chance.
+- Win probability: a normal curve whose spread comes from the fitted residuals (clamped to 11-14 points).
 
 The Kalshi spread is the point where the market's chance of covering crosses 50%.
 
-Edit the constants at the top of `scripts/update.py` to change the model.
+Constants live at the top of `scripts/update.py`, `scripts/ratings.py` and `scripts/players.py`.
 
 ## If something breaks
 
@@ -46,6 +49,7 @@ GitHub emails the repository owner when a run fails. The site keeps showing the 
 ## Files
 
 - `scripts/update.py` fetches the data and runs the model
+- `scripts/ratings.py` and `scripts/players.py` are the team-strength and player-impact models
 - `docs/index.html` is the website
 - `docs/data.json` is the latest output (written by the script)
 - `data/predictions.json` is the saved projections used for the track record
