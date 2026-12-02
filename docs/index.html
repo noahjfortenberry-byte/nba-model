@@ -41,6 +41,18 @@ h2{margin:0;font-size:clamp(1.6rem,4.5vw,2.2rem);font-weight:400;line-height:1.1
 .probsrc{margin:6px 0 0;font-size:.95rem}
 .livebox{margin:14px 0 6px;padding:12px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;font-size:1.15rem}
 .livebox small{color:var(--mute);font-size:.92rem}
+.pbp h3{margin:16px 0 6px}
+.pbp ol{list-style:none;margin:0;padding:0}
+.pbp ol li{display:grid;grid-template-columns:78px 1fr auto;gap:8px;padding:5px 0;border-bottom:1px solid var(--rule);font-size:.95rem}
+.pbp ol li.sc b{font-weight:600}
+.pbp ol li span:first-child,.pbp ol li span:last-child{color:var(--mute);white-space:nowrap}
+.pbp table{width:100%;border-collapse:collapse;font-size:.95rem}
+.pbp td{padding:4px 0;border-bottom:1px solid var(--rule)}
+.pbp td:nth-child(2){text-align:center;color:var(--mute)}
+.pbp td:nth-child(3){text-align:right}
+.pbp .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 28px}
+.spark{display:block;width:100%;height:84px;margin:6px 0 2px}
+.runnote{margin:8px 0 0;font-weight:500}
 .edge{margin:8px 0 4px;font-weight:500}
 .edge.none{color:var(--mute);font-weight:400}
 .ladder{overflow-x:auto;margin-top:8px}
@@ -77,7 +89,7 @@ footer p{margin:0 0 10px}
 <footer>
 <p>Spreads are for the home team, and a negative number means the home team is favored. The model gap is the model spread minus the average of all market lines.</p>
 <p>The model rates every team’s offense and defense from all of this season’s results (plus a light weight on last season), adjusts for the strength of opponents faced, and weights recent games more. It adds home court and schedule spots (back-to-backs, dense stretches, travel, altitude), with the size of each effect learned from past games. Injuries are priced player by player from each player’s per-minute production and minutes; those conversion factors are estimates and have not been validated. Injury estimates are rescaled automatically once enough games are graded. Best estimate blends the model with the market average, and the blend weight is refit from the track record once enough games are graded. Win chances from ESPN’s own predictor (BPI) are shown when available. The Kalshi spread is the point where the market’s chance of covering crosses 50%.</p>
-<p>Data from ESPN (schedule, DraftKings lines, injuries, standings) and Kalshi. Sportsbook lines and win chances refresh every 30 seconds straight from ESPN. Kalshi, injuries and the model refresh about every minute during runs. Lines usually appear a day or less before tip-off, so later games may show the model alone. Gambling problem? Call 1-800-GAMBLER.</p>
+<p>Data from ESPN (schedule, DraftKings lines, injuries, standings) and Kalshi. Sportsbook lines and win chances refresh every 30 seconds straight from ESPN, and live games add play by play, team stats and win probability every 10 seconds. Kalshi, injuries and the model refresh about every minute during runs. Lines usually appear a day or less before tip-off, so later games may show the model alone. Gambling problem? Call 1-800-GAMBLER.</p>
 </footer>
 </main>
 <script>
@@ -135,6 +147,94 @@ function pollLive(){
     rs.forEach(function(r){if(!r)return;ok=true;(r.events||[]).forEach(function(ev){try{live[ev.id]=parseLive(ev)}catch(e){}})});
     if(ok){liveAt=new Date();applyLive();render();status()}
   });
+}
+/* ---------- live play by play ---------- */
+var SUMMARY='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=',pbp={},LIVE_SD=13;
+function cdf(z){var t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
+function clockSec(c){c=String(c||'0');if(c.indexOf(':')>-1){var a=c.split(':');return (+a[0])*60+(+a[1])}return parseFloat(c)||0}
+function remFrac(period,clock){var c=clockSec(clock);var sec=period<=4?(4-period)*720+c:c;return Math.max(sec/2880,0.004)}
+function liveModel(g,d){
+  if(!g.model||!d)return null;
+  var pre=-g.model.spread,rem=remFrac(d.period,d.clock);
+  return cdf((d.margin+pre*rem)/(LIVE_SD*Math.sqrt(rem)));
+}
+function scoringRun(plays,awayId){
+  var team=null,pts=0,n=0;
+  for(var i=plays.length-1;i>=0;i--){
+    var p=plays[i];if(!p.scoringPlay)continue;
+    var who=p.team&&p.team.id;if(!who)continue;
+    if(team===null)team=who;
+    if(who!==team)break;
+    pts+=p.scoreValue||0;n++;
+  }
+  return team===null?null:{team:team,pts:pts};
+}
+function parseSummary(s,g){
+  var plays=s.plays||[];if(!plays.length)return null;
+  var last=plays[plays.length-1];
+  var d={id:last.id,period:last.period.number,clock:last.clock.displayValue,
+    awayScore:last.awayScore,homeScore:last.homeScore,margin:last.homeScore-last.awayScore,
+    recent:plays.slice(-12).reverse().map(function(p){return {c:p.clock.displayValue,q:p.period.number,t:p.text,sc:!!p.scoringPlay,a:p.awayScore,h:p.homeScore}}),
+    run:scoringRun(plays),stats:{},top:{home:[],away:[]},wp:[]};
+  var wp=(s.winprobability||[]).map(function(w){return w.homeWinPercentage});
+  var step=Math.max(1,Math.floor(wp.length/140));
+  for(var i=0;i<wp.length;i+=step)d.wp.push(wp[i]);
+  if(wp.length)d.wp.push(wp[wp.length-1]);
+  d.wpNow=wp.length?wp[wp.length-1]:null;
+  var b=s.boxscore||{};
+  d.ids={};
+  (b.teams||[]).forEach(function(t){d.ids[t.homeAway]=t.team&&t.team.id;var o={};(t.statistics||[]).forEach(function(x){o[x.name]=x.displayValue});d.stats[t.homeAway]=o});
+  (b.players||[]).forEach(function(tp){
+    var side=null;(b.teams||[]).forEach(function(t){if(t.team&&tp.team&&t.team.id===tp.team.id)side=t.homeAway});
+    var st=(tp.statistics||[])[0];if(!st||!side)return;
+    var k=st.keys||[],ix=function(n){return k.indexOf(n)};
+    var rows=(st.athletes||[]).filter(function(a){return !a.didNotPlay&&a.stats&&a.stats.length}).map(function(a){
+      var v=a.stats;return {n:a.athlete.shortName||a.athlete.displayName,pts:+v[ix('points')]||0,fg:v[ix('fieldGoalsMade-fieldGoalsAttempted')],reb:v[ix('rebounds')],ast:v[ix('assists')]};
+    }).sort(function(x,y){return y.pts-x.pts}).slice(0,3);
+    d.top[side]=rows;
+  });
+  return d;
+}
+function pollPlays(){
+  if(document.hidden||!data)return;
+  data.games.forEach(function(g){
+    if(g.state!=='in')return;
+    getJSON(SUMMARY+g.id).then(function(s){var d=parseSummary(s,g);if(d){pbp[g.id]=d;render()}}).catch(function(){});
+  });
+}
+function sparkline(wp){
+  if(!wp||wp.length<2)return '';
+  var W=600,H=84,pts=wp.map(function(v,i){return (i/(wp.length-1)*W).toFixed(1)+','+((1-v)*H).toFixed(1)}).join(' ');
+  return '<svg class="spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Home win probability over the game"><line x1="0" x2="'+W+'" y1="'+H/2+'" y2="'+H/2+'" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="4 4"/><polyline fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" points="'+pts+'"/></svg>';
+}
+function statRow(label,a,h){return (a===undefined&&h===undefined)?'':'<tr><td>'+esc(a===undefined?'–':a)+'</td><td>'+label+'</td><td>'+esc(h===undefined?'–':h)+'</td></tr>'}
+function liveHtml(g){
+  var d=pbp[g.id],h=g.home,a=g.away,l=g.live||{};
+  if(!d)return '<p class="muted">Loading play by play…</p>';
+  var lm=liveModel(g,d),src=[];
+  if(lm!==null)src.push('Live model '+pct(lm));
+  if(d.wpNow!==null&&d.wpNow!==undefined)src.push('ESPN '+pct(d.wpNow));
+  if(l.book&&l.book.prob!==null&&l.book.prob!==undefined)src.push('DraftKings '+pct(l.book.prob));
+  var out='<div class="pbp">';
+  out+='<p class="probsrc"><b>'+esc(h.name)+' win chance now:</b> '+src.join(' · ')+'</p>'+sparkline(d.wp)+'<div class="problabels"><span>Start</span><span>Home team win chance over the game</span><span>Now</span></div>';
+  if(d.run&&d.run.pts>=6){var rn=d.run.team===d.ids.home?h.name:(d.run.team===d.ids.away?a.name:null);if(rn)out+='<p class="runnote">'+esc(rn)+' on a '+d.run.pts+'-point run</p>'}
+  var S=d.stats;
+  if(S.away&&S.home){
+    out+='<div class="two"><div><h3>Team stats</h3><table><tr><td><b>'+esc(a.abbr||a.name)+'</b></td><td></td><td><b>'+esc(h.abbr||h.name)+'</b></td></tr>'+
+      statRow('FG %',S.away.fieldGoalPct&&S.away.fieldGoalPct+'%',S.home.fieldGoalPct&&S.home.fieldGoalPct+'%')+
+      statRow('3-pointers',S.away['threePointFieldGoalsMade-threePointFieldGoalsAttempted'],S.home['threePointFieldGoalsMade-threePointFieldGoalsAttempted'])+
+      statRow('Rebounds',S.away.totalRebounds,S.home.totalRebounds)+
+      statRow('Assists',S.away.assists,S.home.assists)+
+      statRow('Turnovers',S.away.totalTurnovers||S.away.turnovers,S.home.totalTurnovers||S.home.turnovers)+
+      statRow('Points in paint',S.away.pointsInPaint,S.home.pointsInPaint)+
+      statRow('Fast break points',S.away.fastBreakPoints,S.home.fastBreakPoints)+
+      statRow('Points off turnovers',S.away.turnoverPoints,S.home.turnoverPoints)+
+      '</table></div><div><h3>Top scorers</h3>'+
+      [['away',a],['home',h]].map(function(x){return '<p class="muted" style="margin:0 0 2px">'+esc(x[1].name)+'</p>'+(d.top[x[0]].length?'<ul>'+d.top[x[0]].map(function(r){return '<li>'+esc(r.n)+': '+r.pts+' pts ('+esc(r.fg)+'), '+esc(r.reb)+' reb, '+esc(r.ast)+' ast</li>'}).join('')+'</ul>':'<p class="muted">No data yet</p>')}).join('')+'</div></div>';
+  }
+  out+='<h3>Latest plays</h3><ol>'+d.recent.map(function(p){return '<li'+(p.sc?' class="sc"':'')+'><span>Q'+p.q+' '+esc(p.c)+'</span><span>'+(p.sc?'<b>'+esc(p.t)+'</b>':esc(p.t))+'</span><span>'+p.a+'–'+p.h+'</span></li>'}).join('')+'</ol>';
+  out+='<p class="muted" style="margin:8px 0 0">Live model: the pregame projection blended with the current score, weighted by time left. It is a simple estimate, not a betting line. Plays refresh every 10 seconds.</p></div>';
+  return out;
 }
 /* ---------- model + Kalshi data ---------- */
 function loadData(){
@@ -207,7 +307,7 @@ function card(g,i){
   if(g.state==='in'){
     var l=g.live||{};
     return '<article class="game"><div class="head"><div><h2>'+esc(a.name)+' at '+esc(h.name)+'</h2><p class="rec">'+rec+'</p></div><span class="time">In progress</span></div>'+
-    '<div class="livebox"><span>'+esc(a.name)+' '+esc(l.awayScore||'0')+' · '+esc(h.name)+' '+esc(l.homeScore||'0')+'</span><small>'+esc(l.detail||'')+'. Lines are live-betting lines, so they are no longer comparable to the pregame model.</small></div>'+details(g)+'</article>';
+    '<div class="livebox"><span>'+esc(a.name)+' '+esc(l.awayScore||'0')+' · '+esc(h.name)+' '+esc(l.homeScore||'0')+'</span><small>'+esc(l.detail||'')+'</small></div>'+liveHtml(g)+details(g)+'</article>';
   }
   var lines=Object.keys(g.books).map(function(k){return '<span>'+esc(k)+' '+fmt(g.books[k])+'</span>'}).concat(Object.keys(g.markets).map(function(k){return '<span>'+esc(k)+' '+fmt(g.markets[k])+'</span>'})).join('');
   var pHome=g.model?g.model.p_home:(g.probs.DraftKings!==undefined?g.probs.DraftKings:(g.probs.Kalshi!==undefined?g.probs.Kalshi:null));
@@ -244,7 +344,7 @@ function record(r){
 function render(){
   if(!data)return;
   var games=data.games.filter(function(g){return g.state!=='post'});
-  var sig=JSON.stringify([sorted,games.map(function(g){return [g.id,g.state,g.books,g.markets,g.probs,g.model&&g.model.spread,g.bestSpread,g.live&&[g.live.homeScore,g.live.awayScore,g.live.detail]]})]);
+  var sig=JSON.stringify([sorted,games.map(function(g){return [g.id,g.state,g.books,g.markets,g.probs,g.model&&g.model.spread,g.bestSpread,g.live&&[g.live.homeScore,g.live.awayScore,g.live.detail,g.live.book&&g.live.book.prob],pbp[g.id]&&pbp[g.id].id]})]);
   if(sig===lastSig)return;lastSig=sig;
   if(!games.length){box.innerHTML='<p class="empty">No upcoming NBA games found right now. This page refreshes on its own during the season.</p>';btn.hidden=true;return}
   btn.hidden=false;
@@ -260,10 +360,12 @@ function render(){
 }
 box.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.dataset.id){opened[d.dataset.id]=d.open}},true);
 btn.addEventListener('click',function(){sorted=!sorted;lastSig='';render()});
-document.addEventListener('visibilitychange',function(){if(!document.hidden){loadData();pollLive()}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){loadData();pollLive();pollPlays()}});
 loadData();
 setInterval(loadData,60000);
 setInterval(pollLive,30000);
+setInterval(pollPlays,10000);
+setTimeout(pollPlays,2500);
 setTimeout(pollLive,1500);
 })();
 </script>
