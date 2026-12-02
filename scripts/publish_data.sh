@@ -3,7 +3,7 @@
 set -e
 rm -rf /tmp/pub && mkdir /tmp/pub
 cp docs/data.json /tmp/pub/data.json
-for f in predictions.json cache.json alerts.json; do
+for f in predictions.json cache.json alerts.json history.json; do
   [ -f "data/$f" ] && cp "data/$f" /tmp/pub/
 done
 cd /tmp/pub

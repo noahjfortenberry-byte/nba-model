@@ -226,9 +226,18 @@ def load_schedule(tid, season):
     hit = _cache.get(key)
     if hit and time.time() - hit["t"] < ttl:
         return hit["games"]
+    games = fetch_schedule(tid, season)
+    if games is None:
+        return hit["games"] if hit else []
+    _cache[key] = {"t": time.time(), "games": games}
+    return games
+
+
+def fetch_schedule(tid, season):
+    """Completed games for one team-season straight from ESPN (None if the request failed)."""
     data = j(f"{ESPN}/teams/{tid}/schedule?season={season}")
     if data is None:
-        return hit["games"] if hit else []
+        return None
     games = []
     for ev in (data or {}).get("events", []):
         c = ev["competitions"][0]
@@ -244,8 +253,39 @@ def load_schedule(tid, season):
         games.append({"date": ev["date"], "opp": str(opp["team"]["id"]),
                       "home": me["homeAway"] == "home", "pts": pts, "opp_pts": opts})
     games.sort(key=lambda g: g["date"])
-    _cache[key] = {"t": time.time(), "games": games}
     return games
+
+
+HISTORY_YEARS = 4          # past seasons kept beyond last season, for tuning and testing
+HISTORY_BUDGET = 90        # seconds of downloading per run until the history is complete
+
+
+def collect_history(team_ids, season, path=None, budget=HISTORY_BUDGET):
+    """One-time download of older seasons (saved to data/history.json, never refetched).
+    Resumes across runs if it cannot finish within the time budget."""
+    path = path or os.path.join(ROOT, "data", "history.json")
+    try:
+        with open(path) as f:
+            hist = json.load(f)
+    except (OSError, ValueError):
+        hist = {"done": False, "seasons": {}}
+    if hist.get("done"):
+        return hist
+    started = time.time()
+    wanted = [(str(sn), str(t)) for sn in range(season - 1 - HISTORY_YEARS, season - 1) for t in team_ids]
+    missing = [(sn, t) for sn, t in wanted if t not in hist["seasons"].get(sn, {})]
+    for sn, t in missing:
+        if time.time() - started > budget:
+            break
+        games = fetch_schedule(t, int(sn))
+        if games is not None:
+            hist["seasons"].setdefault(sn, {})[t] = games
+    hist["done"] = all(t in hist["seasons"].get(sn, {}) for sn, t in wanted)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        json.dump(hist, f, separators=(",", ":"))
+    log(f"History: {sum(len(v) for v in hist['seasons'].values())}/{len(wanted)} team-seasons, done={hist['done']}")
+    return hist
 
 
 def load_players():
@@ -1100,6 +1140,10 @@ def main():
         raise RuntimeError("Standings came back empty; keeping the previous data")
     ctx["inj_scale"] = fit_injury_scale([p for p in read_predictions().values() if p.get("margin") is not None]) or 1.0
     ctx["total_adj"] = total_adjustment(read_predictions())
+    try:
+        collect_history(list(ctx["standings"]), season)
+    except Exception as e:  # noqa: BLE001 - history is optional
+        log(f"WARN history collection failed: {e!r}")
     ctx["pvals"] = load_players()
     ctx.update(fit_league(ctx["standings"], season))
     log(f"Ratings from {(ctx['strength'] or {}).get('n', 0)} games; player values for {len(ctx['pvals'])} players")

@@ -32,7 +32,7 @@ jobs:
         run: |
           mkdir -p data
           if git fetch -q --depth=1 origin data 2>/dev/null; then
-            for f in predictions.json cache.json alerts.json; do
+            for f in predictions.json cache.json alerts.json history.json; do
               git show "origin/data:$f" > "data/$f" 2>/dev/null || rm -f "data/$f"
             done
           fi

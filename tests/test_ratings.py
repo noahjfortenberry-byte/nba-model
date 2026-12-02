@@ -273,5 +273,26 @@ class RecordTests(unittest.TestCase):
         self.assertEqual(u.clock_seconds("45.3"), 45.3)
 
 
+class HistoryTests(unittest.TestCase):
+    def test_collects_resumes_and_finishes(self):
+        import tempfile
+        path = os.path.join(tempfile.mkdtemp(), "history.json")
+        calls = []
+        orig = u.fetch_schedule
+        u.fetch_schedule = lambda t, sn: (calls.append((t, sn)) or [{"date": "x", "opp": "9", "home": True, "pts": 100.0, "opp_pts": 99.0}])
+        try:
+            h1 = u.collect_history(["1", "2"], 2027, path, budget=-1)  # no time: downloads nothing
+            self.assertFalse(h1["done"])
+            self.assertEqual(calls, [])
+            h2 = u.collect_history(["1", "2"], 2027, path, budget=60)
+            self.assertTrue(h2["done"])
+            self.assertEqual(sorted(h2["seasons"]), ["2022", "2023", "2024", "2025"])
+            n = len(calls)
+            u.collect_history(["1", "2"], 2027, path, budget=60)
+            self.assertEqual(len(calls), n)  # finished history is never refetched
+        finally:
+            u.fetch_schedule = orig
+
+
 if __name__ == "__main__":
     unittest.main()
