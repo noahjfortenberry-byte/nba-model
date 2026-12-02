@@ -53,6 +53,10 @@ h2{margin:0;font-size:clamp(1.6rem,4.5vw,2.2rem);font-weight:400;line-height:1.1
 .pbp .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 28px}
 .spark{display:block;width:100%;height:84px;margin:6px 0 2px}
 .runnote{margin:8px 0 0;font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:4px 0;align-items:center;margin:2px 0 0;font-size:.88rem;color:var(--mute)}
+.legend .sep{display:inline-block;width:14px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--ink);margin-right:6px;vertical-align:-1px}
+.dot.dia{border-radius:0;transform:rotate(45deg) scale(.85);margin-right:8px}
 .edge{margin:8px 0 4px;font-weight:500}
 .edge.none{color:var(--mute);font-weight:400}
 .ladder{overflow-x:auto;margin-top:8px}
@@ -254,21 +258,40 @@ function status(){
   document.getElementById('updated').textContent=n+' games · lines checked '+(liveAt?tstr(liveAt,true):'…')+' · Kalshi and model '+tstr(when)+(old?' (this data may be out of date)':'');
 }
 /* ---------- drawing ---------- */
+/* Approximate brand colors; books without a known color get a distinct fallback */
+var BRAND={draftkings:'#53D337',fanduel:'#1493FF',betmgm:'#B8975A',caesars:'#0B6B4F',betrivers:'#1B3A8C',bovada:'#D6001C',betonline:'#F26522',lowvig:'#7B3FBF',mybookie:'#F2B600',betus:'#00A3AD',kalshi:'#28CC95',espnbet:'#E5242B',pointsbet:'#E5001D',hardrock:'#6A2B84',barstool:'#C8102E',fanatics:'#CC1F2E'};
+var FALLBACK=['#E36BAE','#8C6D31','#5B7DB1','#A05A2C','#4C9A2A','#B04A5A'];
+function colorOf(name){
+  var k=String(name).toLowerCase().replace(/[^a-z]/g,'').replace(/(ag|sportsbook|com)$/,'');
+  if(BRAND[k])return BRAND[k];
+  var h=0;for(var i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;
+  return FALLBACK[h%FALLBACK.length];
+}
+function dot(name,shape){
+  var c=colorOf(name);
+  return '<i class="dot'+(shape==='diamond'?' dia':'')+'" style="background:'+c+'"></i>';
+}
+function legend(g){
+  var items=Object.keys(g.books).map(function(k){return dot(k)+esc(k)}).concat(Object.keys(g.markets).map(function(k){return dot(k,'diamond')+esc(k)}));
+  return items.length?'<p class="legend">'+items.join('<span class="sep"></span>')+'</p>':'';
+}
 function ladder(g,i){
   var vs=g.all.slice();if(g.model)vs.push(g.model.spread);
   if(!vs.length)return '';
   var lo=Math.floor(Math.min.apply(null,vs))-1,hi=Math.ceil(Math.max.apply(null,vs))+1,W=540,L=88,H=152;
   function X(v){return L+(v-lo)/(hi-lo)*(W-L-20)}
-  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Spread lines for '+esc(g.away.name)+' at '+esc(g.home.name)+'">';
+  var cnt={},mx=1;Object.keys(g.books).forEach(function(k){var v=g.books[k];cnt[v]=(cnt[v]||0)+1;if(cnt[v]>mx)mx=cnt[v]});
+  var pad=Math.max(0,(mx-1)*14-38);
+  var s='<svg viewBox="0 0 '+W+' '+(H+pad)+'" role="img" aria-label="Spread lines for '+esc(g.away.name)+' at '+esc(g.home.name)+'"><g transform="translate(0,'+pad+')">';
   s+='<defs><linearGradient id="ch'+i+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fafafa"/><stop offset=".47" stop-color="#b9bdc2"/><stop offset=".53" stop-color="#e8e9eb"/><stop offset="1" stop-color="#7f858b"/></linearGradient></defs>';
   s+='<rect x="'+L+'" y="69" width="'+(W-L-20)+'" height="5" fill="url(#ch'+i+')" stroke="var(--ink)" stroke-width=".6"/>';
   s+='<text x="0" y="48" font-size="13" fill="var(--mute)">Sportsbooks</text><text x="0" y="76" font-size="13" fill="var(--ink)" font-weight="600">Model</text><text x="0" y="104" font-size="13" fill="var(--mute)">Kalshi</text>';
   for(var t=Math.ceil(lo);t<=hi;t++){s+='<text x="'+X(t)+'" y="146" text-anchor="middle" font-size="12" fill="var(--mute)">'+(t<0?"−"+Math.abs(t):t)+'</text>'}
   var seen={};
-  Object.keys(g.books).forEach(function(k){var v=g.books[k];seen['b'+v]=seen['b'+v]||0;var cy=44-seen['b'+v]*14;seen['b'+v]++;s+='<circle cx="'+X(v)+'" cy="'+cy+'" r="5.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"><title>'+esc(k)+' '+fmt(v)+'</title></circle>'});
-  Object.keys(g.markets).forEach(function(k){var v=g.markets[k],x=X(v);seen['m'+v]=seen['m'+v]||0;var y=100+seen['m'+v]*14;seen['m'+v]++;s+='<rect x="'+(x-5)+'" y="'+(y-5)+'" width="10" height="10" transform="rotate(45 '+x+' '+y+')" fill="#9aa0a6" stroke="var(--ink)" stroke-width="1.5"><title>'+esc(k)+' '+fmt(v)+'</title></rect>'});
+  Object.keys(g.books).forEach(function(k){var v=g.books[k];seen['b'+v]=seen['b'+v]||0;var cy=44-seen['b'+v]*14;seen['b'+v]++;s+='<circle cx="'+X(v)+'" cy="'+cy+'" r="6" fill="'+colorOf(k)+'" stroke="var(--ink)" stroke-width="1.5"><title>'+esc(k)+' '+fmt(v)+'</title></circle>'});
+  Object.keys(g.markets).forEach(function(k){var v=g.markets[k],x=X(v);seen['m'+v]=seen['m'+v]||0;var y=100+seen['m'+v]*14;seen['m'+v]++;s+='<rect x="'+(x-5)+'" y="'+(y-5)+'" width="10" height="10" transform="rotate(45 '+x+' '+y+')" fill="'+colorOf(k)+'" stroke="var(--ink)" stroke-width="1.5"><title>'+esc(k)+' '+fmt(v)+'</title></rect>'});
   if(g.model)s+='<circle cx="'+X(g.model.spread)+'" cy="71.5" r="10" fill="var(--ink)" stroke="var(--paper)" stroke-width="2"><title>Model '+fmt(g.model.spread)+'</title></circle>';
-  return s+'</svg>';
+  return s+'</g></svg>';
 }
 function ul(a,empty){return a&&a.length?'<ul>'+a.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'<p class="muted">'+(empty||'None')+'</p>'}
 function timeStr(iso){return new Date(iso).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',timeZoneName:'short'})}
@@ -309,7 +332,7 @@ function card(g,i){
     return '<article class="game"><div class="head"><div><h2>'+esc(a.name)+' at '+esc(h.name)+'</h2><p class="rec">'+rec+'</p></div><span class="time">In progress</span></div>'+
     '<div class="livebox"><span>'+esc(a.name)+' '+esc(l.awayScore||'0')+' · '+esc(h.name)+' '+esc(l.homeScore||'0')+'</span><small>'+esc(l.detail||'')+'</small></div>'+liveHtml(g)+details(g)+'</article>';
   }
-  var lines=Object.keys(g.books).map(function(k){return '<span>'+esc(k)+' '+fmt(g.books[k])+'</span>'}).concat(Object.keys(g.markets).map(function(k){return '<span>'+esc(k)+' '+fmt(g.markets[k])+'</span>'})).join('');
+  var lines=Object.keys(g.books).map(function(k){return '<span>'+dot(k)+esc(k)+' '+fmt(g.books[k])+'</span>'}).concat(Object.keys(g.markets).map(function(k){return '<span>'+dot(k,'diamond')+esc(k)+' '+fmt(g.markets[k])+'</span>'})).join('');
   var pHome=g.model?g.model.p_home:(g.probs.DraftKings!==undefined?g.probs.DraftKings:(g.probs.Kalshi!==undefined?g.probs.Kalshi:null));
   var probHtml='';
   if(pHome!==null){
