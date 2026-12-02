@@ -233,5 +233,45 @@ class AlertTests(unittest.TestCase):
         self.assertEqual(u.update_alerts([quiet], path, now, notify=False), [])
 
 
+class RecordTests(unittest.TestCase):
+    def preds(self):
+        rnd = random.Random(7)
+        out = {}
+        for i in range(60):
+            truth = rnd.gauss(0, 6)
+            margin = truth + rnd.gauss(0, 11)
+            market = -truth + rnd.gauss(0, 1.0)
+            model = -truth + rnd.gauss(0, 5)
+            out[str(i)] = {"start": "2026-12-01", "model": model, "market": market, "m0": market + rnd.gauss(0, 1),
+                           "p": u.phi(-model / 12), "mp": u.phi(-market / 12), "margin": margin,
+                           "tot": 225 + 3, "mtot": 224, "atot": 224 + rnd.gauss(0, 15),
+                           "live": {"2": {"m": 0.6, "e": 0.55}}}
+        return out
+
+    def test_summary_has_all_measures(self):
+        r = u.summarize_record(self.preds())
+        for k in ("brier_model", "brier_market", "calibration", "line_move", "disagree", "totals", "live"):
+            self.assertIn(k, r)
+        self.assertEqual(r["games"], 60)
+        self.assertTrue(0 < r["brier_model"] < 0.4)
+        self.assertEqual(r["live"]["2"]["games"], 60)
+        self.assertIn("model_bias", r["totals"])
+
+    def test_totals_adjustment_is_shrunk(self):
+        small = {str(i): {"tot": 230, "atot": 220} for i in range(10)}
+        big = {str(i): {"tot": 230, "atot": 220} for i in range(300)}
+        self.assertEqual(u.total_adjustment({}), 0.0)
+        self.assertLess(u.total_adjustment(small), 3.0)
+        self.assertGreater(u.total_adjustment(big), 8.0)
+
+    def test_live_probability(self):
+        # Home up 15 with one minute left is nearly certain; tied late leans on the pregame margin
+        self.assertGreater(u.live_prob(0, 15, 4, "1:00"), 0.99)
+        self.assertGreater(u.live_prob(8, 0, 4, "2:00"), 0.53)
+        self.assertAlmostEqual(u.live_prob(0, 0, 1, "12:00"), 0.5, places=2)
+        self.assertEqual(u.clock_seconds("7:30"), 450)
+        self.assertEqual(u.clock_seconds("45.3"), 45.3)
+
+
 if __name__ == "__main__":
     unittest.main()

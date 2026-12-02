@@ -38,6 +38,7 @@ HOME_COURT = 2.3
 BACK_TO_BACK = -2.0
 EXTRA_REST = 0.5  # 3+ days off
 GAME_SD = 12.0
+LIVE_SD = 13.0
 TOTAL_INJURY_SHARE = 0.25  # share of injury points assumed to come out of scoring (unvalidated)
 ODDS_TTL = 100 * 60
 BLEND_DEFAULT = 0.3  # weight on the market in the best estimate until enough games are graded  # standard deviation of an NBA game margin
@@ -693,6 +694,8 @@ def build_game(ev, ctx):
             raw_total = 2 * mu + sh["off"] + sa["def"] + sa["off"] + sh["def"]
             # points lost from missing players show up partly as lower scoring
             totals = round(raw_total - TOTAL_INJURY_SHARE * (inj_h + inj_a), 1)
+            model["total_raw"] = totals
+            totals = round(totals - ctx.get("total_adj", 0.0), 1)
             model["total"] = totals
             model["strength"] = {"home": {k: round(v, 1) for k, v in sh.items()},
                                  "away": {k: round(v, 1) for k, v in sa.items()}}
@@ -765,6 +768,127 @@ def build_game(ev, ctx):
 # --------------------------------------------------------------------------
 # Track record
 # --------------------------------------------------------------------------
+def live_prob(pre_margin, margin, period, clock, sd=LIVE_SD):
+    """Home win chance mid-game: pregame margin and current margin, weighted by time left."""
+    c = clock_seconds(clock)
+    sec = (4 - period) * 720 + c if period <= 4 else c
+    rem = max(sec / 2880.0, 0.004)
+    return phi((margin + pre_margin * rem) / (sd * math.sqrt(rem)))
+
+
+def clock_seconds(c):
+    c = str(c or "0")
+    try:
+        if ":" in c:
+            m, sec = c.split(":")
+            return int(m) * 60 + float(sec)
+        return float(c)
+    except ValueError:
+        return 0.0
+
+
+def load_live(event_id):
+    """Current period, clock, margin and ESPN's live home win chance for one game."""
+    data = j(f"{ESPN}/summary?event={event_id}")
+    plays = (data or {}).get("plays") or []
+    if not plays:
+        return None
+    last = plays[-1]
+    try:
+        wp = (data.get("winprobability") or [{}])[-1].get("homeWinPercentage")
+        return {"period": int(last["period"]["number"]), "clock": last["clock"]["displayValue"],
+                "margin": float(last["homeScore"]) - float(last["awayScore"]), "espn": wp}
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def total_adjustment(preds, k=30.0):
+    """Bias of the model's projected totals versus actual totals, shrunk until there are enough games."""
+    rows = [p for p in preds.values() if p.get("tot") is not None and p.get("atot") is not None]
+    if len(rows) < 10:
+        return 0.0
+    bias = sum(p["tot"] - p["atot"] for p in rows) / len(rows)
+    return round(bias * len(rows) / (len(rows) + k), 2)
+
+
+def brier(pairs):
+    return round(sum((p - o) ** 2 for p, o in pairs) / len(pairs), 4) if pairs else None
+
+
+def summarize_record(preds):
+    """All track-record measures from saved predictions."""
+    graded = [p for p in preds.values() if p.get("margin") is not None]
+    rec = {"games": len(graded)}
+    if not graded:
+        return rec
+    rec["model_mae"] = round(sum(abs(p["model"] + p["margin"]) for p in graded) / len(graded), 2)
+    withm = [p for p in graded if p["market"] is not None]
+    if withm:
+        rec["market_mae"] = round(sum(abs(p["market"] + p["margin"]) for p in withm) / len(withm), 2)
+        rec["market_games"] = len(withm)
+    sc = fit_injury_scale(graded)
+    if sc is not None:
+        rec["injury_scale"] = sc
+    bw = tune_blend(graded)
+    if bw is not None:
+        rec["blend_weight"] = bw
+    rec["model_winner_pct"] = round(sum(1 for p in graded if (p["model"] < 0) == (p["margin"] > 0)) / len(graded), 3)
+    # Win-probability quality (lower Brier is better; always saying 50% scores 0.25)
+    wp = [p for p in graded if p.get("p") is not None]
+    if wp:
+        rec["brier_model"] = brier([(p["p"], 1.0 if p["margin"] > 0 else 0.0) for p in wp])
+        both = [p for p in wp if p.get("mp") is not None]
+        if both:
+            rec["brier_market"] = brier([(p["mp"], 1.0 if p["margin"] > 0 else 0.0) for p in both])
+            rec["brier_model_same_games"] = brier([(p["p"], 1.0 if p["margin"] > 0 else 0.0) for p in both])
+            rec["brier_games"] = len(both)
+        bins = []
+        for lo, hi in ((0, .35), (.35, .5), (.5, .65), (.65, 1.01)):
+            rows = [p for p in wp if lo <= p["p"] < hi]
+            if rows:
+                bins.append({"lo": lo, "hi": min(hi, 1.0), "n": len(rows),
+                             "pred": round(sum(p["p"] for p in rows) / len(rows), 3),
+                             "actual": round(sum(1 for p in rows if p["margin"] > 0) / len(rows), 3)})
+        rec["calibration"] = bins
+    # Did the market line move toward the model after we first saw it?
+    mv = [p for p in graded if p.get("m0") is not None and p["market"] is not None and p["market"] != p["m0"]
+          and p["model"] != p["m0"]]
+    if mv:
+        toward = [p for p in mv if (p["market"] - p["m0"]) * (p["model"] - p["m0"]) > 0]
+        rec["line_move"] = {"moved": len(mv), "toward_model": len(toward),
+                            "avg_points": round(sum(abs(p["market"] - p["m0"]) * (1 if p in toward else -1) for p in mv) / len(mv), 2)}
+    # The games that matter: where model and market disagree most
+    dis = [p for p in withm if abs(p["model"] - p["market"]) >= 3.0]
+    if dis:
+        rec["disagree"] = {"games": len(dis),
+                           "model_mae": round(sum(abs(p["model"] + p["margin"]) for p in dis) / len(dis), 2),
+                           "market_mae": round(sum(abs(p["market"] + p["margin"]) for p in dis) / len(dis), 2),
+                           "model_closer": sum(1 for p in dis if abs(p["model"] + p["margin"]) < abs(p["market"] + p["margin"]))}
+    tt = [p for p in graded if p.get("tot") is not None and p.get("atot") is not None]
+    if tt:
+        mt = [p for p in tt if p.get("mtot") is not None]
+        rec["totals"] = {"games": len(tt), "model_mae": round(sum(abs(p["tot"] - p["atot"]) for p in tt) / len(tt), 2),
+                         "model_bias": round(sum(p["tot"] - p["atot"] for p in tt) / len(tt), 2)}
+        if mt:
+            rec["totals"]["market_mae"] = round(sum(abs(p["mtot"] - p["atot"]) for p in mt) / len(mt), 2)
+            rec["totals"]["market_games"] = len(mt)
+    # Live model versus ESPN's live win probability, by period
+    live = {}
+    for p in graded:
+        won = 1.0 if p["margin"] > 0 else 0.0
+        for per, v in (p.get("live") or {}).items():
+            if v.get("m") is None or v.get("e") is None:
+                continue
+            d = live.setdefault(per, {"n": 0, "m": 0.0, "e": 0.0})
+            d["n"] += 1
+            d["m"] += (v["m"] - won) ** 2
+            d["e"] += (v["e"] - won) ** 2
+    if live:
+        rec["live"] = {per: {"games": d["n"], "model_brier": round(d["m"] / d["n"], 4), "espn_brier": round(d["e"] / d["n"], 4)}
+                       for per, d in sorted(live.items())}
+    return rec
+
+
 def update_track_record(games, season):
     os.makedirs(os.path.join(ROOT, "data"), exist_ok=True)
     path = os.path.join(ROOT, "data", "predictions.json")
@@ -776,13 +900,28 @@ def update_track_record(games, season):
     for g in games:
         if g["state"] == "pre" and g["model"]:
             vals = list(g["books"].values()) + list(g["markets"].values())
+            prev = preds.get(g["id"], {})
             preds[g["id"]] = {
                 "start": g["start"], "home": g["home"]["abbr"], "away": g["away"]["abbr"],
                 "model": g["model"]["spread"],
                 "market": round(sum(vals) / len(vals), 2) if vals else None,
                 "book": next(iter(g["books"].values()), None),
                 "base": g["model"].get("base_margin"), "inj": g["model"].get("inj_raw"),
-                "margin": preds.get(g["id"], {}).get("margin")}
+                "p": g["model"]["p_home"], "tot": g["model"].get("total_raw"), "mtot": g.get("total"),
+                "mp": (round(sum(pv) / len(pv), 3) if (pv := [v for k, v in g["probs"].items() if k in ("DraftKings", "Kalshi")]) else None),
+                "m0": prev.get("m0") if prev.get("m0") is not None else (round(sum(vals) / len(vals), 2) if vals else None),
+                "live": prev.get("live", {}),
+                "margin": prev.get("margin"), "atot": prev.get("atot")}
+    # Live samples (end of each period is the last sample taken in it)
+    for g in games:
+        p = preds.get(g["id"])
+        if g["state"] != "in" or not p:
+            continue
+        lv = load_live(g["id"])
+        if lv:
+            key = str(lv["period"]) if lv["period"] <= 4 else "OT"
+            p.setdefault("live", {})[key] = {
+                "m": round(live_prob(-p["model"], lv["margin"], lv["period"], lv["clock"]), 3), "e": lv["espn"]}
     # Grade finished games from the last few days
     now = datetime.now(ET)
     for d in range(0, 4):
@@ -797,26 +936,13 @@ def update_track_record(games, season):
             as_ = next((num(c.get("score")) for c in comps if c["homeAway"] == "away"), None)
             if hs is not None and as_ is not None:
                 p["margin"] = hs - as_
+                p["atot"] = hs + as_
     cutoff = (now - timedelta(days=120)).isoformat()
     preds = {k: v for k, v in preds.items() if v["start"] >= cutoff[:10]}
     with open(path, "w") as f:
         json.dump(preds, f, indent=1, sort_keys=True)
 
-    graded = [p for p in preds.values() if p.get("margin") is not None]
-    rec = {"games": len(graded)}
-    if graded:
-        rec["model_mae"] = round(sum(abs(p["model"] + p["margin"]) for p in graded) / len(graded), 2)
-        withm = [p for p in graded if p["market"] is not None]
-        if withm:
-            rec["market_mae"] = round(sum(abs(p["market"] + p["margin"]) for p in withm) / len(withm), 2)
-            rec["market_games"] = len(withm)
-        sc = fit_injury_scale(graded)
-        if sc is not None:
-            rec["injury_scale"] = sc
-        bw = tune_blend(graded)
-        if bw is not None:
-            rec["blend_weight"] = bw
-        rec["model_winner_pct"] = round(sum(1 for p in graded if (p["model"] < 0) == (p["margin"] > 0)) / len(graded), 3)
+    rec = summarize_record(preds)
     return rec
 
 
@@ -973,6 +1099,7 @@ def main():
     if not ctx["standings"]:
         raise RuntimeError("Standings came back empty; keeping the previous data")
     ctx["inj_scale"] = fit_injury_scale([p for p in read_predictions().values() if p.get("margin") is not None]) or 1.0
+    ctx["total_adj"] = total_adjustment(read_predictions())
     ctx["pvals"] = load_players()
     ctx.update(fit_league(ctx["standings"], season))
     log(f"Ratings from {(ctx['strength'] or {}).get('n', 0)} games; player values for {len(ctx['pvals'])} players")
