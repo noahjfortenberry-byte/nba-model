@@ -70,6 +70,16 @@ class RatingTests(unittest.TestCase):
         t = self.fit["teams"][self.ids[0]]
         self.assertAlmostEqual(t["net"], t["off"] - t["def"], places=6)
 
+    def test_carry_over_prior_from_last_season(self):
+        # Last season a team was dominant; with no games yet this season it
+        # should still start rated well above average (70% carried over).
+        prev = [dict(g, season=2026) for g in self.games]
+        fit = rt.fit_strength(prev, 2027, self.now, carry=0.7)
+        best = max(self.ids, key=lambda t: self.true[t])
+        self.assertGreater(fit["teams"][best]["net"], 0)
+        none = rt.fit_strength(prev, 2027, self.now, carry=0.0)
+        self.assertLess(abs(none["teams"][best]["net"]), 1e-9)
+
     def test_recent_games_weigh_more(self):
         # A team that collapses late should rate lower with a short half-life
         games = [dict(g) for g in self.games]
@@ -79,8 +89,8 @@ class RatingTests(unittest.TestCase):
                 g["hp"] -= 15
             if g["away"] == victim and g["date"] > "2026-12-10":
                 g["ap"] -= 15
-        flat = rt.fit_strength(games, 2027, self.now, halflife=1e6)["teams"][victim]["net"]
-        recent = rt.fit_strength(games, 2027, self.now, halflife=20)["teams"][victim]["net"]
+        flat = rt.fit_strength(games, 2027, self.now, halflife=1e6, k0=1.0)["teams"][victim]["net"]
+        recent = rt.fit_strength(games, 2027, self.now, halflife=20, k0=1.0)["teams"][victim]["net"]
         self.assertLess(recent, flat - 2)
 
     def test_learns_back_to_back_penalty(self):

@@ -31,7 +31,7 @@ ALTITUDE = {"DEN": 1.0, "UTA": 0.7}
 FEATURES = ["back_to_back", "rested", "three_in_four", "four_in_six", "travel_1000mi", "altitude"]
 # Prior effect on the home margin, in points (before the data speaks)
 PRIORS = [-1.8, 0.3, -0.6, -0.4, -0.4, 0.8]
-RIDGE_LAMBDA = 200.0
+RIDGE_LAMBDA = 2000.0
 
 _et_cache = {}
 
@@ -68,29 +68,18 @@ def unique_games(schedules):
     return list(out.values())
 
 
-def fit_strength(games, current_season, today, k0=3.0, halflife=60.0, prev_weight=0.10, iters=80):
-    """Opponent-adjusted offense (off) and defense (def, points allowed above
-    average; lower is better). net = off - def is the margin vs an average team."""
-    if not games:
-        return {"teams": {}, "mu": 110.0, "hca": 2.3, "n": 0}
+def _solve_od(games, weights, mu, k0, prior_o, prior_d, iters):
+    """Offense/defense ratings shrunk toward a prior (zero, or last season's rating)."""
     teams = sorted({g["home"] for g in games} | {g["away"] for g in games})
-    w = []
-    for g in games:
-        if g["season"] >= current_season:
-            age = max(0, (today - to_dt(g["date"])).days)
-            w.append(max(0.5 ** (age / halflife), 1e-3))
-        else:
-            w.append(prev_weight)
-    tot = sum(w)
-    mu = sum(wi * (g["hp"] + g["ap"]) for g, wi in zip(games, w)) / (2 * tot)
     O = {t: 0.0 for t in teams}
     D = {t: 0.0 for t in teams}
+    tot = sum(weights)
     H = 2.5
     for _ in range(iters):
         no = {t: 0.0 for t in teams}
         nd = {t: 0.0 for t in teams}
         den = {t: 0.0 for t in teams}
-        for g, wi in zip(games, w):
+        for g, wi in zip(games, weights):
             h, a = g["home"], g["away"]
             no[h] += wi * (g["hp"] - mu - D[a] - H / 2)
             no[a] += wi * (g["ap"] - mu - D[h] + H / 2)
@@ -99,11 +88,46 @@ def fit_strength(games, current_season, today, k0=3.0, halflife=60.0, prev_weigh
             den[h] += wi
             den[a] += wi
         for t in teams:
-            O[t] = 0.5 * O[t] + 0.5 * no[t] / (den[t] + k0)
-            D[t] = 0.5 * D[t] + 0.5 * nd[t] / (den[t] + k0)
-        num = sum(wi * (g["hp"] - g["ap"] - ((O[g["home"]] - D[g["home"]]) - (O[g["away"]] - D[g["away"]])))
-                  for g, wi in zip(games, w))
-        H = num / tot
+            O[t] = 0.5 * O[t] + 0.5 * (no[t] + k0 * prior_o.get(t, 0.0)) / (den[t] + k0)
+            D[t] = 0.5 * D[t] + 0.5 * (nd[t] + k0 * prior_d.get(t, 0.0)) / (den[t] + k0)
+        if tot > 0:
+            num = sum(wi * (g["hp"] - g["ap"] - ((O[g["home"]] - D[g["home"]]) - (O[g["away"]] - D[g["away"]])))
+                      for g, wi in zip(games, weights))
+            H = num / tot
+    return O, D, H
+
+
+def fit_strength(games, current_season, today, k0=8.0, halflife=60.0, carry=0.7, iters=80):
+    """Opponent-adjusted offense (off) and defense (def, points allowed above
+    average; lower is better). net = off - def is the margin vs an average team.
+
+    Each team starts the season at `carry` times its rating from last season
+    and moves toward this season's results, with recent games weighted more.
+    Settings were chosen by replaying four seasons of games (see scripts/tune.py)."""
+    if not games:
+        return {"teams": {}, "mu": 110.0, "hca": 2.3, "n": 0}
+    teams = sorted({g["home"] for g in games} | {g["away"] for g in games})
+    cur = [g for g in games if g["season"] >= current_season]
+    prev = [g for g in games if g["season"] == current_season - 1]
+    prior_o, prior_d = {}, {}
+    if prev and carry:
+        po, pd_, _ = _solve_od(prev, [1.0] * len(prev), sum(g["hp"] + g["ap"] for g in prev) / (2 * len(prev)),
+                               k0, {}, {}, iters)
+        prior_o = {t: carry * v for t, v in po.items()}
+        prior_d = {t: carry * v for t, v in pd_.items()}
+    pool = cur if cur or not prev else prev
+    if not cur:
+        # Season has not started: ratings are just the carried-over prior
+        mu = sum(g["hp"] + g["ap"] for g in pool) / (2 * len(pool))
+        return {"teams": {t: {"off": prior_o.get(t, 0.0), "def": prior_d.get(t, 0.0),
+                              "net": prior_o.get(t, 0.0) - prior_d.get(t, 0.0)} for t in teams},
+                "mu": mu, "hca": 2.3, "n": len(games)}
+    w = [max(0.5 ** (max(0, (today - to_dt(g["date"])).days) / halflife), 1e-3) for g in cur]
+    mu = sum(wi * (g["hp"] + g["ap"]) for g, wi in zip(cur, w)) / (2 * sum(w))
+    O, D, H = _solve_od(cur, w, mu, k0, prior_o, prior_d, iters)
+    for t in teams:
+        O.setdefault(t, prior_o.get(t, 0.0))
+        D.setdefault(t, prior_d.get(t, 0.0))
     return {"teams": {t: {"off": O[t], "def": D[t], "net": O[t] - D[t]} for t in teams},
             "mu": mu, "hca": H, "n": len(games)}
 

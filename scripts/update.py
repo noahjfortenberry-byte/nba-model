@@ -37,7 +37,7 @@ DAYS_AHEAD = 3  # today plus the next two days
 HOME_COURT = 2.3
 BACK_TO_BACK = -2.0
 EXTRA_REST = 0.5  # 3+ days off
-GAME_SD = 12.0
+GAME_SD = 12.5  # chosen by minimizing Brier score on four seasons of games
 LIVE_SD = 13.0
 TOTAL_INJURY_SHARE = 0.25  # share of injury points assumed to come out of scoring (unvalidated)
 ODDS_TTL = 100 * 60
@@ -1007,7 +1007,7 @@ def fit_league(standings, season):
         team_lists = rt.build_team_lists(schedules)
         beta, sd_resid, rows = rt.fit_effects(games, strength, team_lists, loc, code_of)
         out.update({"strength": strength, "team_lists": team_lists, "effects": beta, "loc": loc,
-                    "game_sd": max(11.0, min(14.0, sd_resid))})
+                    "game_sd": GAME_SD})
         out["league"] = {
             "games_used": len(games), "home_court": round(strength["hca"], 2),
             "avg_points": round(strength["mu"], 1), "residual_sd": round(sd_resid, 2),
