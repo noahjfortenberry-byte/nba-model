@@ -177,3 +177,22 @@ class FullLeague(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PaperTradeTests(unittest.TestCase):
+    def test_paper_trade_spreads_and_totals(self):
+        import update as u
+        rows = [
+            # model likes home by 4 more than market; home covers
+            {"model": -9.0, "market": -5.0, "margin": 10.0, "tot": 220.0, "mtot": 214.0, "atot": 222.0},
+            # model likes away by 4 more; home covers -> loss
+            {"model": -1.0, "market": -5.0, "margin": 10.0, "tot": 210.0, "mtot": 214.0, "atot": 200.0},
+            # small gap, skipped at 3.0
+            {"model": -5.5, "market": -5.0, "margin": 3.0, "tot": 214.5, "mtot": 214.0, "atot": 215.0},
+        ]
+        out = u.paper_trade(rows, rows)
+        self.assertEqual(out["spread_3"]["bets"], 2)
+        self.assertEqual(out["spread_3"]["wins"], 1)
+        self.assertAlmostEqual(out["spread_3"]["roi"], round((100 / 110 - 1) / 2, 3))
+        self.assertEqual(out["total_3"]["bets"], 2)   # over wins (222>214), under wins (200<214)
+        self.assertEqual(out["total_3"]["wins"], 2)

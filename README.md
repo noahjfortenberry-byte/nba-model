@@ -64,3 +64,9 @@ GitHub emails the repository owner when a run fails. The site keeps showing the 
 - `docs/data.json` is the latest output (written by the script)
 - `data/predictions.json` is the saved projections used for the track record
 - `tests/` checks the math
+
+## Tuning notes (Dec 2026)
+- Ratings were tuned by replaying four seasons of games (about 4,000 games). Margin error settled near 14.27 points; margin caps, short-term form, and blends of short and long windows made no measurable difference.
+- Totals use their own faster-moving ratings (half-life 20 days), which cut total error from 18.88 to about 18.78 points in the replay.
+- Every graded game keeps the last lines seen before tip-off (per book and Kalshi), so the track record includes a paper-trading summary at -110 prices. Predictions are kept for 800 days.
+- Injury impact is still judgment-based and cannot be tested on past games (no historical injury data); it self-calibrates as games are graded.

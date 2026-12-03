@@ -729,8 +729,9 @@ def build_game(ev, ctx):
                  "base_margin": round(margin - inj_raw * scale, 2), "inj_raw": round(inj_raw, 2),
                  "inj_scale": round(scale, 2)}
         if adjusted:
-            mu = strength["mu"]
-            sh, sa = S[home["id"]], S[away["id"]]
+            tstr = ctx.get("totals_strength") or strength
+            mu = tstr["mu"]
+            sh, sa = tstr["teams"].get(home["id"], S[home["id"]]), tstr["teams"].get(away["id"], S[away["id"]])
             raw_total = 2 * mu + sh["off"] + sa["def"] + sa["off"] + sh["def"]
             # points lost from missing players show up partly as lower scoring
             totals = round(raw_total - TOTAL_INJURY_SHARE * (inj_h + inj_a), 1)
@@ -855,6 +856,47 @@ def brier(pairs):
     return round(sum((p - o) ** 2 for p, o in pairs) / len(pairs), 4) if pairs else None
 
 
+def paper_trade(withm, totals_rows):
+    """Pretend-bet every game where the model differs from the last market line by at least
+    `thr` points, at standard -110 prices (win +0.909 units, loss -1, push 0)."""
+    out = {}
+
+    def tally(rows):
+        w = l = 0
+        for side_win in rows:
+            if side_win > 0:
+                w += 1
+            elif side_win < 0:
+                l += 1
+        n = w + l
+        return {"bets": n, "wins": w, "pct": round(w / n, 3) if n else None,
+                "roi": round((w * 100 / 110 - l) / n, 3) if n else None}
+
+    for thr in (1.5, 3.0, 5.0):
+        rows = []
+        for p in withm:
+            gap = p["market"] - p["model"]      # >0: model likes the home side more than the market
+            if abs(gap) < thr:
+                continue
+            home_cover = p["margin"] + p["market"]   # >0 home covers
+            rows.append(home_cover if gap > 0 else -home_cover)
+        if rows:
+            out[f"spread_{thr:g}"] = tally(rows)
+    for thr in (3.0, 6.0):
+        rows = []
+        for p in totals_rows:
+            if p.get("mtot") is None:
+                continue
+            gap = p["tot"] - p["mtot"]       # >0: model says over
+            if abs(gap) < thr:
+                continue
+            over = p["atot"] - p["mtot"]
+            rows.append(over if gap > 0 else -over)
+        if rows:
+            out[f"total_{thr:g}"] = tally(rows)
+    return out
+
+
 def summarize_record(preds):
     """All track-record measures from saved predictions."""
     graded = [p for p in preds.values() if p.get("margin") is not None]
@@ -912,6 +954,9 @@ def summarize_record(preds):
         if mt:
             rec["totals"]["market_mae"] = round(sum(abs(p["mtot"] - p["atot"]) for p in mt) / len(mt), 2)
             rec["totals"]["market_games"] = len(mt)
+    paper = paper_trade(withm, tt)
+    if paper:
+        rec["paper"] = paper
     # Live model versus ESPN's live win probability, by period
     live = {}
     for p in graded:
@@ -946,6 +991,8 @@ def update_track_record(games, season):
                 "model": g["model"]["spread"],
                 "market": round(sum(vals) / len(vals), 2) if vals else None,
                 "book": next(iter(g["books"].values()), None),
+                "bk": dict(g["books"]), "mk": dict(g["markets"]),  # last lines seen before tip-off (the closing lines)
+                "pr": dict(g["probs"]),
                 "base": g["model"].get("base_margin"), "inj": g["model"].get("inj_raw"),
                 "p": g["model"]["p_home"], "tot": g["model"].get("total_raw"), "mtot": g.get("total"),
                 "mp": (round(sum(pv) / len(pv), 3) if (pv := [v for k, v in g["probs"].items() if k in ("DraftKings", "Kalshi")]) else None),
@@ -977,7 +1024,7 @@ def update_track_record(games, season):
             if hs is not None and as_ is not None:
                 p["margin"] = hs - as_
                 p["atot"] = hs + as_
-    cutoff = (now - timedelta(days=120)).isoformat()
+    cutoff = (now - timedelta(days=800)).isoformat()
     preds = {k: v for k, v in preds.items() if v["start"] >= cutoff[:10]}
     with open(path, "w") as f:
         json.dump(preds, f, indent=1, sort_keys=True)
@@ -989,7 +1036,8 @@ def update_track_record(games, season):
 # --------------------------------------------------------------------------
 def fit_league(standings, season):
     """Fit team strength and schedule effects from every team's results."""
-    out = {"strength": None, "team_lists": None, "effects": None, "loc": {}, "game_sd": GAME_SD, "league": None}
+    out = {"strength": None, "team_lists": None, "effects": None, "loc": {}, "game_sd": GAME_SD, "league": None,
+           "totals_strength": None}
     try:
         schedules = {}
         for tid in standings:
@@ -1002,11 +1050,13 @@ def fit_league(standings, season):
             return out
         today = datetime.now(timezone.utc)
         strength = rt.fit_strength(games, season, today)
+        # Totals move faster than margins (pace and scoring trends), so they get their own ratings
+        totals_strength = rt.fit_strength(games, season, today, k0=6.0, halflife=20.0, carry=0.5)
         code_of = {tid: s["abbr"] for tid, s in standings.items()}
         loc = {tid: rt.COORDS[c] for tid, c in code_of.items() if c in rt.COORDS}
         team_lists = rt.build_team_lists(schedules)
         beta, sd_resid, rows = rt.fit_effects(games, strength, team_lists, loc, code_of)
-        out.update({"strength": strength, "team_lists": team_lists, "effects": beta, "loc": loc,
+        out.update({"strength": strength, "totals_strength": totals_strength, "team_lists": team_lists, "effects": beta, "loc": loc,
                     "game_sd": GAME_SD})
         out["league"] = {
             "games_used": len(games), "home_court": round(strength["hca"], 2),
