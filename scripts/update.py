@@ -1096,7 +1096,7 @@ def update_alerts(games, path=None, now=None, notify=True):
             key = f"gap:{g['id']}"
             if abs(gap) >= ALERT_GAP and key not in seen:
                 side = g["away"]["name"] if gap > 0 else g["home"]["name"]
-                new.append((key, "gap", f"{label}: model likes {side} by {abs(gap):.1f} points more than the market"))
+                new.append((key, "gap", f"{label}: model rates {side} {abs(gap):.1f} points higher than the market"))
         for side in ("home", "away"):
             for k in (g.get("context") or {}).get("key_out", {}).get(side, []):
                 if k["points"] >= ALERT_PLAYER and k["level"] in ("Out", "Doubtful"):

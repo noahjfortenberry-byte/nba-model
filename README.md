@@ -1,12 +1,32 @@
-# NBA game models
+# NBA Odds Lab
 
-A static website that refreshes itself every few minutes. For each upcoming NBA game it shows:
+**Live site:** https://noahjfortenberry-byte.github.io/nba-model/ &nbsp;|&nbsp; **Learn the math:** https://noahjfortenberry-byte.github.io/nba-model/learn.html &nbsp;|&nbsp; **Method & findings:** https://noahjfortenberry-byte.github.io/nba-model/methodology.html
 
-- the model's projected spread and win probability
-- sportsbook lines (DraftKings from ESPN, plus more books if you add an Odds API key)
-- prediction market lines from Kalshi
-- recent head-to-head results, injuries, and each team's advantages and disadvantages
-- a running track record of how the model's projections did against actual results
+An open sports data and statistics education project aimed at a younger audience that sees heavy sports-betting and prediction-market promotion. It teaches the math behind betting (implied probability, the sportsbook's cut, expected value, parlays, luck vs. skill, variance) with interactive calculators and live NBA data. **Question:** can a transparent model built only from public data (scores, schedules, injury reports) match or beat the closing lines from sportsbooks and Kalshi, and where do the two disagree? Every projection is saved before the game, graded afterward, and published, so the answer is measured rather than claimed.
+
+Research and education only. Not betting advice.
+
+## What it does
+
+- Learn-the-math page: five interactive tools (odds and vig, break-even and expected value, parlays, luck vs. skill, variance simulator) plus myths and responsible-gambling resources. Pure client-side JavaScript with its own tests (`tests/test_odds.js`); nothing is tracked.
+- Automated data pipeline: GitHub Actions pulls ESPN, The Odds API and Kalshi data about once a minute, refits the model, and publishes static JSON (no servers, no hosting cost).
+- Statistical model: opponent-adjusted offense/defense ratings with a carry-over prior, fitted home court, ridge-regression schedule effects, player-level injury sizing, and a separate totals model.
+- Walk-forward backtest on about 4,000 games across four seasons: every game is predicted using only earlier games.
+- Public, self-grading track record: model vs. market margin error, calibration, Brier scores, line movement, and a hypothetical market-efficiency test using saved closing lines.
+- Live game view: play-by-play and a live win-probability model compared with ESPN's.
+- 41 automated tests; all data downloadable as JSON.
+
+## Results so far
+
+| Backtest (about 4,000 games) | Before tuning | After tuning |
+|---|---|---|
+| Margin error (RMSE, points) | 14.73 | 14.27 |
+| Winners picked correctly | 64.1% | 66.6% |
+| Win probability error (Brier) | 0.220 | 0.210 |
+
+Live results against the market are tracked on the site. In a small early sample (39 games) the model was roughly tied with the market and not yet profitable in the hypothetical test; that is the expected outcome for a model without lineup information, and it is reported as-is. Ideas that did not help (blowout caps, extra recency weighting, blended windows) are documented in the methodology page.
+
+**Limitations:** no historical injury or line data to validate those parts, small live sample, scores-and-schedule features only.
 
 ## How it works
 
@@ -37,7 +57,7 @@ The page always shows a 24-hour alert list (new big model-versus-market gaps, an
 
 Projected home margin = team strength difference + home court + schedule spots + injuries.
 
-- Strength (`scripts/ratings.py`): offense and defense ratings for all 30 teams, fitted from every game this season (last season counts lightly), adjusted for opponent strength, with recent games weighted more.
+- Strength (`scripts/ratings.py`): offense and defense ratings for all 30 teams, fitted from every game this season (each team starts at 70% of its prior-season rating), adjusted for opponent strength, with recent games weighted more.
 - Home court: fitted from the same games.
 - Schedule spots: back-to-backs, rest, dense stretches, travel miles and altitude. Each effect is learned from past games with a ridge regression pulled toward sensible priors.
 - Injuries (`scripts/players.py`): each player's per-minute production versus a replacement player, times his minutes, scaled by injury status. The conversion constants are estimates, not validated.

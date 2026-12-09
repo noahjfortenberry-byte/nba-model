@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Learn the math · NBA Odds Lab</title>
+<meta name="description" content="Free, no-signup tools that explain the statistics behind sports betting and prediction markets: implied probability, the sportsbook's cut, expected value, parlays, luck versus skill, and variance.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap">
+<style>
+:root{--paper:#fff;--ink:#000;--mute:#5c5f63;--rule:#d5d7da;--soft:#f3f4f5;--bar:#000;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#000;--ink:#fff;--mute:#a4a8ad;--rule:#34373b;--soft:#101112;--bar:#fff;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#000;--ink:#fff;--mute:#a4a8ad;--rule:#34373b;--soft:#101112;--bar:#fff;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 Jost,"Futura","Century Gothic",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:760px;margin:0 auto;padding:0 16px 72px}
+header{padding:40px 0 24px;border-bottom:2px solid var(--ink)}
+h1{font-size:clamp(2.1rem,6vw,3rem);font-weight:300;line-height:1.05;margin:0 0 12px;letter-spacing:-.01em}
+h2{font-size:1.5rem;font-weight:400;margin:44px 0 6px;line-height:1.2}
+h3{font-size:1.05rem;font-weight:600;margin:0 0 4px}
+p{margin:0 0 12px}
+.lead{color:var(--mute);max-width:56ch;margin:0}
+a{color:var(--ink)}
+a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.back{display:inline-block;margin:20px 0 0;font-weight:500;font-size:.95rem}
+.callout{margin:22px 0 0;padding:10px 0 10px 14px;border-left:4px solid var(--ink)}
+.note{color:var(--mute);font-size:.92rem}
+.tool{margin:14px 0 0;border:1px solid var(--rule);background:var(--soft);padding:16px}
+.row{display:flex;flex-wrap:wrap;gap:12px 18px;margin:0 0 10px}
+label{display:flex;flex-direction:column;gap:3px;font-size:.9rem;color:var(--mute);min-width:120px;flex:1}
+input[type=number],input[type=range]{font:500 1.05rem Jost,sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--ink);padding:7px 9px;width:100%}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--ink)}
+.out{margin:4px 0 0;padding-top:10px;border-top:1px solid var(--rule)}
+.big{font-size:1.9rem;font-weight:300;line-height:1.15}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;margin:0 0 8px}
+.pair small{display:block;color:var(--mute);font-size:.86rem}
+.pair b{font-size:1.5rem;font-weight:400}
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 22px;margin:14px 0 0}
+.gloss div{border-top:2px solid var(--ink);padding-top:8px}
+.gloss p{margin:0;font-size:.95rem}
+.hist{display:flex;align-items:flex-end;gap:2px;height:96px;margin:10px 0 2px;border-bottom:1px solid var(--ink)}
+.hist i{flex:1;background:var(--bar);min-height:1px}
+.hist i.neg{opacity:.35}
+.axis{display:flex;justify-content:space-between;color:var(--mute);font-size:.82rem}
+ul{margin:8px 0 12px;padding-left:20px}
+li{margin:0 0 7px}
+.help{margin-top:36px;padding:14px 16px;border:2px solid var(--ink)}
+footer{margin-top:40px;border-top:1px solid var(--rule);padding-top:14px;color:var(--mute);font-size:.92rem}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Learn the math</h1>
+<p class="lead">Five short tools that show what sports betting and prediction market prices really mean. No sign-up, no ads, nothing is tracked, and nothing here tells you what to bet.</p>
+<a class="back" href="./">← Back to the live lab</a>
+</header>
+
+<div class="callout"><b>Read this first.</b> Betting is paid entertainment, not an income plan. Sportsbooks build a margin into every price, so over time the average bettor loses money. Only bet money you can afford to lose, and legal age limits apply (usually 21 in the US).</div>
+
+<h2>The vocabulary</h2>
+<div class="gloss">
+<div><h3>Spread</h3><p>A head start given to the underdog. At -4.5, the favorite must win by 5 or more to &ldquo;cover&rdquo;.</p></div>
+<div><h3>Moneyline</h3><p>A bet on who wins, with no head start. Favorites show as negative numbers, underdogs as positive.</p></div>
+<div><h3>Total</h3><p>A bet on whether both teams&rsquo; combined points go over or under a number.</p></div>
+<div><h3>Implied probability</h3><p>The chance a price says something has. At -110 that is 52.4%. It is not a prediction, it is the price.</p></div>
+<div><h3>Vig (juice, hold)</h3><p>The sportsbook&rsquo;s built-in cut. Both sides of a standard -110 line cost more than a fair coin flip would.</p></div>
+<div><h3>Prediction market</h3><p>A market where you trade yes/no contracts that pay $1 if the event happens. A 62&cent; price implies a 62% chance, plus fees.</p></div>
+</div>
+
+<h2>1. What does a price really say?</h2>
+<p>Enter the prices on both sides of a market. The two implied probabilities add up to more than 100%, and the extra is the sportsbook&rsquo;s cut.</p>
+<div class="tool">
+<div class="row"><label>Side A price (American odds)<input id="a1" type="number" value="-110" step="5"></label><label>Side B price<input id="a2" type="number" value="-110" step="5"></label></div>
+<div class="out" id="o1"></div>
+</div>
+
+<h2>2. What win rate do you need?</h2>
+<p>A bet only has value if you win more often than the price implies. This shows your break-even rate and what a bet is worth on average, given your own estimate of the true chance.</p>
+<div class="tool">
+<div class="row"><label>Price (American odds)<input id="b1" type="number" value="-110" step="5"></label><label>Your estimated win chance (%)<input id="b2" type="number" value="52" min="1" max="99" step="0.5"></label></div>
+<div class="out" id="o2"></div>
+</div>
+
+<h2>3. The parlay reality check</h2>
+<p>Parlays chain several bets, and every leg has to win. The payout looks huge, but the sportsbook&rsquo;s cut compounds on every leg.</p>
+<div class="tool">
+<div class="row"><label>Number of legs<input id="c1" type="number" value="4" min="2" max="12" step="1"></label><label>Price per leg<input id="c2" type="number" value="-110" step="5"></label><label>Real win chance per leg (%)<input id="c3" type="number" value="50" min="1" max="99" step="0.5"></label></div>
+<div class="out" id="o3"></div>
+</div>
+
+<h2>4. Luck or skill?</h2>
+<p>Anyone can run hot. Enter a record and see how often a bettor with <em>no edge at all</em> would do at least this well just by chance.</p>
+<div class="tool">
+<div class="row"><label>Wins<input id="d1" type="number" value="60" min="0" step="1"></label><label>Losses<input id="d2" type="number" value="40" min="0" step="1"></label><label>Assume true win chance (%)<input id="d3" type="number" value="50" min="1" max="99" step="0.5"></label></div>
+<div class="out" id="o4"></div>
+</div>
+
+<h2>5. How much can luck swing results?</h2>
+<p>This simulates 3,000 bettors who each place the same number of bets at -110. Pick a true win chance and watch how wide the outcomes spread, even when everyone has the same ability.</p>
+<div class="tool">
+<div class="row"><label>Number of bets<input id="e1" type="number" value="100" min="10" max="2000" step="10"></label><label>True win chance (<span id="e2v">50</span>%)<input id="e2" type="range" min="45" max="62" step="0.5" value="50"></label></div>
+<div class="out" id="o5"></div>
+</div>
+
+<h2>Common myths</h2>
+<ul>
+<li><b>&ldquo;Winners will bounce back.&rdquo;</b> A coin that landed heads five times is still 50/50. Past outcomes do not change the next one.</li>
+<li><b>&ldquo;I picked 60% winners, so I&rsquo;m profitable.&rdquo;</b> Picking winners is not beating a price. At -110 you need 52.4% against the spread just to break even.</li>
+<li><b>&ldquo;Parlays are how you win big.&rdquo;</b> They are how the house keeps the most. The cut grows with every leg (try tool 3).</li>
+<li><b>&ldquo;A hot streak proves skill.&rdquo;</b> Tools 4 and 5 show how often luck alone looks like skill over a few dozen bets.</li>
+<li><b>&ldquo;Risk-free&rdquo; and &ldquo;bonus&rdquo; offers are free money.</b> They usually come with rules that make you bet more. Read the terms.</li>
+<li><b>&ldquo;Influencer picks are insider info.&rdquo;</b> You see the wins that get posted. Ask for the full, verified record, and remember the price already contains public information.</li>
+</ul>
+
+<h2>What this project&rsquo;s model shows</h2>
+<p>This site runs a real team-rating model and grades it in public against sportsbook and Kalshi prices. In backtests it picks about 67% of winners, yet in early live tests it has not shown an edge against the market. That is the core lesson: markets are hard to beat, and sounding right is not the same as being profitable. See the <a href="./">live results</a> and the <a href="methodology.html">full method</a>.</p>
+
+<div class="help">
+<h3>If betting stops being fun</h3>
+<p style="margin:0">Free, confidential help is available 24/7. In the US call or text <b>1-800-GAMBLER</b> (1-800-426-2537) or <b>1-800-522-4700</b> (National Problem Gambling Helpline), or chat at ncpgambling.org.</p>
+</div>
+
+<footer>
+<p>Built by Noah Fortenberry as an education and research project. Not betting advice, picks, or a recommendation to gamble. Calculations run in your browser; nothing is stored or sent anywhere.</p>
+</footer>
+</main>
+<script src="odds.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var pct=function(x,d){return (x*100).toFixed(d===undefined?1:d)+'%'};
+  var money=function(x){return (x<0?'-':'')+'$'+Math.abs(x).toFixed(2)};
+  var odds=function(x){return (x>0?'+':'')+x};
+  var num=function(id){return parseFloat($(id).value)};
+  var pair=function(l,v){return '<div><small>'+l+'</small><b>'+v+'</b></div>'};
+
+  function t1(){
+    var a=num('a1'),b=num('a2'),o=$('o1');
+    var v=Odds.noVig(a,b);
+    if(isNaN(v.total)){o.innerHTML='<p class="note">Enter valid American odds (for example -110 or +150).</p>';return}
+    o.innerHTML='<div class="pair">'+pair('Side A implies',pct(v.a))+pair('Side B implies',pct(v.b))+pair('Total (should be 100%)',pct(v.total))+'</div>'+
+      '<p>The extra <b>'+pct(v.total-1)+'</b> is the sportsbook&rsquo;s cut. With it removed the fair chances are <b>'+pct(v.fairA)+'</b> and <b>'+pct(v.fairB)+'</b> (fair odds about '+odds(Odds.toAmerican(v.fairA))+' and '+odds(Odds.toAmerican(v.fairB))+'). If bettors split evenly, the book keeps about <b>$'+(v.hold*100).toFixed(2)+'</b> of every $100 wagered, win or lose.</p>';
+  }
+  function t2(){
+    var od=num('b1'),p=num('b2')/100,o=$('o2'),be=Odds.implied(od);
+    if(isNaN(be)||!(p>0&&p<1)){o.innerHTML='<p class="note">Enter valid odds and a win chance between 1 and 99.</p>';return}
+    var e=Odds.ev(p,od);
+    o.innerHTML='<div class="pair">'+pair('Break-even win rate',pct(be))+pair('Your estimate',pct(p))+pair('Average result per $100 bet',money(e*100))+'</div>'+
+      '<p>'+(e>=0?'If your estimate were exactly right, this bet would earn about <b>'+money(e*100)+'</b> per $100 over many bets.':'You would lose about <b>'+money(-e*100)+'</b> per $100 over many bets. You would need to win <b>'+pct(be)+'</b> just to break even.')+' The hard part is that your estimate is a guess, and a 1&ndash;2 point error flips the answer. Even the pros are rarely sure to that precision.</p>';
+  }
+  function t3(){
+    var n=Math.round(num('c1')),od=num('c2'),p=num('c3')/100,o=$('o3');
+    if(!(n>=2&&n<=12)||isNaN(Odds.implied(od))||!(p>0&&p<1)){o.innerHTML='<p class="note">Enter 2&ndash;12 legs, valid odds, and a win chance between 1 and 99.</p>';return}
+    var r=Odds.parlay(n,od,p), fair=Math.pow(1/p,n);
+    o.innerHTML='<div class="pair">'+pair('All '+n+' legs hit',pct(r.hitChance,2))+pair('Parlay pays',r.payoutMultiple.toFixed(2)+'x your stake')+pair('Fair payout at your odds',fair.toFixed(2)+'x')+pair('Average result per $100',money(r.ev*100))+'</div>'+
+      '<p>The sportsbook pays <b>'+r.payoutMultiple.toFixed(2)+'x</b> but a fair bet with those chances would pay <b>'+fair.toFixed(2)+'x</b>. You need all '+n+' legs to win about '+pct(r.breakevenChance,2)+' of the time just to break even, so the cut is hidden inside the big number. Try changing the legs from 2 to 8 and watch the average result get worse.</p>';
+  }
+  function t4(){
+    var w=Math.round(num('d1')),l=Math.round(num('d2')),p=num('d3')/100,o=$('o4');
+    if(!(w>=0&&l>=0&&w+l>0&&w+l<=2000)||!(p>0&&p<1)){o.innerHTML='<p class="note">Enter a record (up to 2,000 bets) and a win chance between 1 and 99.</p>';return}
+    var n=w+l,pv=Odds.atLeast(w,n,p);
+    o.innerHTML='<div class="pair">'+pair('Record',w+'-'+l+' ('+pct(w/n)+')')+pair('Chance of doing this well by luck',pct(pv,pv<0.001?3:1))+'</div>'+
+      '<p>'+(pv>0.05?'That is not unusual: roughly '+Math.round(pv*100)+' in every 100 bettors with no edge would do at least this well, so a record this size does not prove skill.':'That is unusual for pure luck (about 1 in '+Math.max(1,Math.round(1/pv)).toLocaleString()+'), but remember that many people place bets. Someone always gets the lucky record, and those are the ones who post it.')+' Break-even at -110 is 52.4%, so try that value above too.</p>';
+  }
+  function t5(){
+    var n=Math.round(num('e1')),p=num('e2')/100,o=$('o5');
+    $('e2v').textContent=(p*100).toFixed(1).replace(/\.0$/,'');
+    if(!(n>=10&&n<=2000)){o.innerHTML='<p class="note">Enter between 10 and 2,000 bets.</p>';return}
+    var s=Odds.simulate(n,-110,p,3000,n*1000+Math.round(p*1000));
+    var lo=s.results[0],hi=s.results[s.results.length-1],B=24,bins=new Array(B).fill(0),span=(hi-lo)||1;
+    s.results.forEach(function(v){bins[Math.min(B-1,Math.floor((v-lo)/span*B))]++});
+    var mx=Math.max.apply(null,bins),zero=(0-lo)/span*B;
+    var bars=bins.map(function(c,i){return '<i class="'+((i+0.5)<zero?'neg':'')+'" style="height:'+Math.max(1,Math.round(c/mx*100))+'%"></i>'}).join('');
+    o.innerHTML='<div class="pair">'+pair('Ending up ahead',pct(s.chanceUp,0)+' of bettors')+pair('Typical (middle) result',s.p50.toFixed(1)+' units')+pair('Middle 90% of results',s.p5.toFixed(0)+' to +'+s.p95.toFixed(0)+' units')+'</div>'+
+      '<div class="hist" role="img" aria-label="Histogram of simulated profit and loss">'+bars+'</div><div class="axis"><span>'+lo.toFixed(0)+' units</span><span>0 is break-even (lighter bars are losses)</span><span>+'+hi.toFixed(0)+'</span></div>'+
+      '<p style="margin-top:10px">One unit is the amount you stake on each bet. At <b>'+(p*100).toFixed(1).replace(/\.0$/,'')+'%</b> the average bettor is '+(Odds.ev(p,-110)>=0?'ahead':'behind')+' by <b>'+(Odds.ev(p,-110)*n).toFixed(1)+' units</b> after '+n+' bets, but the luck range is much wider than that. Slide the win chance to 52.4% (break-even) and notice about half still end up behind. Then raise the bets to 1,000 and see how the house edge takes over for a bettor at 50%.</p>';
+  }
+  var map={a1:t1,a2:t1,b1:t2,b2:t2,c1:t3,c2:t3,c3:t3,d1:t4,d2:t4,d3:t4,e1:t5,e2:t5};
+  Object.keys(map).forEach(function(id){$(id).addEventListener('input',map[id])});
+  [t1,t2,t3,t4,t5].forEach(function(f){f()});
+})();
+</script>
+</body>
+</html>

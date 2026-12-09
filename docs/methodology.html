@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Method &amp; findings · NBA Odds Lab</title>
+<meta name="description" content="Design, validation and results of an open NBA research project: a live data pipeline, a walk-forward backtest of a team-rating model, and a public track record against sportsbook and Kalshi lines.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap">
+<style>
+:root{--paper:#fff;--ink:#000;--mute:#5c5f63;--rule:#d5d7da;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#000;--ink:#fff;--mute:#a4a8ad;--rule:#34373b;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#000;--ink:#fff;--mute:#a4a8ad;--rule:#34373b;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 Jost,"Futura","Century Gothic",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:760px;margin:0 auto;padding:0 16px 72px}
+header{padding:40px 0 24px;border-bottom:2px solid var(--ink)}
+h1{font-size:clamp(2.1rem,6vw,3rem);font-weight:300;line-height:1.05;margin:0 0 12px;letter-spacing:-.01em}
+h2{font-size:1.5rem;font-weight:400;margin:40px 0 8px;line-height:1.2}
+h3{font-size:1.05rem;font-weight:600;margin:22px 0 4px}
+p{margin:0 0 12px}
+.lead{color:var(--mute);max-width:56ch;margin:0}
+a{color:var(--ink)}
+a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.back{display:inline-block;margin:20px 0 0;font-weight:500;font-size:.95rem}
+table{width:100%;border-collapse:collapse;margin:10px 0 6px;font-size:.96rem}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+td.n,th.n{text-align:right;padding-right:0}
+.note{color:var(--mute);font-size:.92rem}
+.callout{margin:18px 0;padding:10px 0 10px 14px;border-left:4px solid var(--ink)}
+ul{margin:0 0 12px;padding-left:20px}
+li{margin:0 0 6px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em}
+footer{margin-top:40px;border-top:1px solid var(--rule);padding-top:14px;color:var(--mute);font-size:.92rem}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Method &amp; findings</h1>
+<p class="lead">An open research project on how well public data predicts NBA games, and how accurate sportsbook and prediction market lines are.</p>
+<a class="back" href="./">← Back to the live lab</a> &nbsp; <a class="back" href="learn.html">Learn the math →</a>
+</header>
+
+<h2>Why this exists</h2>
+<p>Prediction markets and sports betting are heavily promoted online, often with cherry-picked wins. This project tries to show the statistics behind them in the open: what a price implies, how accurate the lines are, and how hard they are to beat, using a real model that is graded in public. The <a href="learn.html">Learn the math</a> page has interactive calculators for the concepts.</p>
+
+<h2>Research question</h2>
+<p>Can a transparent statistical model built only from public data (scores, schedules, injury reports) match or beat the closing lines from sportsbooks and Kalshi, and where do the two disagree? The project is designed so that the answer can be <em>no</em>, and is reported either way.</p>
+
+<h2>Data</h2>
+<ul>
+<li><b>Game results and schedules:</b> ESPN, four seasons of history (about 4,000 games) plus the current season.</li>
+<li><b>Market prices:</b> DraftKings (ESPN), additional sportsbooks via The Odds API, and Kalshi prediction markets. The last lines seen before tip-off are saved for every game.</li>
+<li><b>Context:</b> ESPN injury reports, standings, and ESPN&rsquo;s own win probabilities for comparison, plus live play-by-play.</li>
+</ul>
+
+<h2>System</h2>
+<p>A scheduled GitHub Actions job pulls data about once a minute, refits the model, saves every projection, grades finished games, and publishes the results as static JSON. The website is a static page that reads that JSON, so the whole project runs at no hosting cost and every number on the page can be traced to a downloadable file. The code has an automated test suite (41 tests).</p>
+
+<h2>The model</h2>
+<ul>
+<li><b>Team ratings:</b> opponent-adjusted offense and defense, fitted iteratively with shrinkage. Each team starts the season at 70% of its prior-season rating and moves toward this season&rsquo;s results, with recent games weighted more (60-day half-life).</li>
+<li><b>Home court</b> is fitted from the data each time, not assumed.</li>
+<li><b>Schedule effects:</b> back-to-backs, rest, dense stretches, travel and altitude are estimated with a ridge regression pulled toward sensible priors, so a small sample cannot produce wild values.</li>
+<li><b>Injuries:</b> sized player by player from per-minute production and minutes. These conversion factors are judgment calls, not validated, and are rescaled automatically as games are graded.</li>
+<li><b>Totals</b> use their own faster-moving ratings; <b>win probabilities</b> convert the projected margin with a normal curve (12.5-point standard deviation, chosen by minimizing Brier score).</li>
+</ul>
+
+<h2>Validation: walk-forward backtest</h2>
+<p>Each past game was predicted using only games played before it, refitting weekly, over 2024&ndash;2027 (about 4,000 games). Settings were chosen by this replay.</p>
+<table>
+<thead><tr><th>Measure</th><th class="n">Before tuning</th><th class="n">After tuning</th></tr></thead>
+<tbody>
+<tr><td>Margin error (RMSE, points)</td><td class="n">14.73</td><td class="n">14.27</td></tr>
+<tr><td>Winners picked correctly</td><td class="n">64.1%</td><td class="n">66.6%</td></tr>
+<tr><td>Win probability error (Brier, lower is better)</td><td class="n">0.220</td><td class="n">0.210</td></tr>
+<tr><td>Early-season margin error (first 30 days)</td><td class="n">14.32</td><td class="n">13.68</td></tr>
+<tr><td>Total points error (RMSE; league average alone: 20.03)</td><td class="n">18.88</td><td class="n">18.78</td></tr>
+</tbody>
+</table>
+<p class="note">The settings were fitted on the same games used for this table, so true out-of-sample accuracy is probably slightly worse.</p>
+
+<h3>What did not help</h3>
+<p>Capping blowout margins, weighting recent form harder, and blending short and long rating windows all landed within noise of the tuned model (margin error 14.26&ndash;14.29, or worse for tighter caps). Ratings built from scores appear to hit a ceiling near 14.3 points.</p>
+
+<h2>Live results vs. the market</h2>
+<p>Every projection is saved before the game and graded afterward. These numbers load from the live data file:</p>
+<div id="live" class="callout">Loading&hellip;</div>
+<p class="note">Differences this small are not statistically meaningful until several hundred games are graded. The &ldquo;market-efficiency test&rdquo; on the main page is hypothetical (no real money), scoring what would have happened if the model were followed against the last line before tip-off.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li>Injury and lineup effects cannot be backtested because there is no historical injury or market-line data; they are only measured going forward.</li>
+<li>The model uses scores and schedules, while the market also sees lineups, news and sharp money. It is expected to be slightly worse than closing lines, and so far it is roughly tied in a small sample.</li>
+<li>Sample sizes are small: conclusions about edges need hundreds of graded games.</li>
+<li>Nothing here is betting advice or a source of picks.</li>
+</ul>
+
+<h2>Reproduce it</h2>
+<p>Source code, tests and the backtest scripts are in the <a href="https://github.com/noahjfortenberry-byte/nba-model">GitHub repository</a>. The saved predictions, including per-book closing lines, are available as <a href="https://raw.githubusercontent.com/noahjfortenberry-byte/nba-model/data/predictions.json">JSON</a>.</p>
+
+<footer>
+<p>Built by Noah Fortenberry. Data from ESPN, The Odds API and Kalshi. Research and education only. Gambling problem? Call 1-800-GAMBLER.</p>
+</footer>
+</main>
+<script>
+(function(){
+  var el=document.getElementById('live');
+  fetch('https://raw.githubusercontent.com/noahjfortenberry-byte/nba-model/data/data.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+    var t=d.track_record;
+    if(!t||!t.games){el.textContent='No graded games yet.';return}
+    var rows=[['Graded games',t.games],['Model margin error (points)',t.model_mae.toFixed(2)]];
+    if(t.market_mae!==undefined)rows.push(['Market margin error, same games',t.market_mae.toFixed(2)]);
+    rows.push(['Model picked the winner',Math.round(t.model_winner_pct*100)+'%']);
+    if(t.brier_model!==undefined)rows.push(['Win probability error (Brier), model',t.brier_model.toFixed(3)]);
+    if(t.brier_market!==undefined)rows.push(['Win probability error (Brier), market',t.brier_market.toFixed(3)]);
+    var h='<table><tbody>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td><td class="n">'+r[1]+'</td></tr>'}).join('')+'</tbody></table><span class="note">Updated '+new Date(d.generated_at).toLocaleString()+'</span>';
+    el.innerHTML=h;
+  }).catch(function(){el.textContent='Live results could not be loaded right now.'});
+})();
+</script>
+</body>
+</html>

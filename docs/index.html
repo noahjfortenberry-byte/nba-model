@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NBA Game Models</title>
-<meta name="description" content="Daily NBA game models: projected spreads compared with sportsbook and prediction market lines, plus matchup history, injuries, and situational edges.">
+<title>NBA Odds Lab</title>
+<meta name="description" content="Learn the statistics behind sports betting and prediction markets using live NBA data: what odds really mean, how accurate the lines are, and why beating them is so hard. Free, no sign-up, not betting advice.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23a3a8ae' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap">
 <style>
@@ -18,6 +18,8 @@ header{position:relative;overflow:hidden;padding:44px 0 32px;border-bottom:2px s
 header::after{content:"";position:absolute;right:-48px;top:-56px;width:210px;height:210px;border-radius:50%;background:var(--disc)}
 h1{font-size:clamp(2.4rem,7vw,3.6rem);font-weight:300;line-height:1;margin:0 0 14px;letter-spacing:-.01em}
 .sub{margin:0;max-width:46ch;color:var(--mute);padding-right:110px}
+.links{display:flex;flex-wrap:wrap;gap:6px 22px;margin:18px 0 0;font-size:.95rem;font-weight:500}.links a{color:var(--ink)}
+.notice a,footer a{color:var(--ink)}
 .notice{margin:24px 0 18px;padding:10px 0 10px 14px;border-left:4px solid var(--ink);font-size:.95rem}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
 .bar span{color:var(--mute);font-size:.95rem}
@@ -82,15 +84,17 @@ footer p{margin:0 0 10px}
 <body>
 <main>
 <header>
-<h1>NBA game models</h1>
-<p class="sub">Each game’s model spread, set beside sportsbook and prediction market lines, with matchup history, injuries, and situational edges.</p>
+<h1>NBA odds lab</h1>
+<p class="sub">Learn the math behind sports betting with live NBA data. See what the odds really say, how often the lines are right, and how a real model stacks up against them.</p>
 </header>
-<div class="notice">For analysis only, not betting advice. Sportsbook lines are very efficient, so a gap between the model and the market is a prompt to look closer, not a signal to bet.</div>
-<div class="bar"><span id="updated">Loading games…</span><button id="sort" aria-pressed="false" hidden>Sort by biggest model gap</button></div>
+<nav class="links"><a href="learn.html"><b>Learn the math</b></a><a href="methodology.html">Method &amp; findings</a><a href="https://github.com/noahjfortenberry-byte/nba-model" rel="noopener">Source code</a><a href="https://raw.githubusercontent.com/noahjfortenberry-byte/nba-model/data/predictions.json" rel="noopener">Research data (JSON)</a></nav>
+<div class="notice"><b>The big question:</b> can a model built only from public data beat the prices at sportsbooks and Kalshi? We grade it in public after every game, including when the answer is no. This is for learning only. It is not betting advice, there are no picks, and the average bettor loses money over time. <a href="learn.html">Try the calculators</a>.</div>
+<div class="bar"><span id="updated">Loading games…</span><button id="sort" aria-pressed="false" hidden>Sort by model–market gap</button></div>
 <div id="alerts"></div>
 <div id="games" aria-live="polite"></div>
 <div id="record"></div>
 <footer>
+<p><b>About.</b> Built by Noah Fortenberry as a sports data and statistics education project: a data pipeline, a statistical model, a walk-forward backtest and a public, self-grading track record, all running automatically on GitHub. See <a href="learn.html">Learn the math</a> for the concepts and <a href="methodology.html">Method &amp; findings</a> for the design, results and limits.</p>
 <p>Spreads are for the home team, and a negative number means the home team is favored. The model gap is the model spread minus the average of all market lines.</p>
 <p>The model rates every team’s offense and defense from all of this season’s results (plus a light weight on last season), adjusts for the strength of opponents faced, and weights recent games more. It adds home court and schedule spots (back-to-backs, dense stretches, travel, altitude), with the size of each effect learned from past games. Injuries are priced player by player from each player’s per-minute production and minutes; those conversion factors are estimates and have not been validated. Injury estimates are rescaled automatically once enough games are graded. Best estimate blends the model with the market average, and the blend weight is refit from the track record once enough games are graded. Win chances from ESPN’s own predictor (BPI) are shown when available. The Kalshi spread is the point where the market’s chance of covering crosses 50%.</p>
 <p>Data from ESPN (schedule, DraftKings lines, injuries, standings) and Kalshi. Sportsbook lines and win chances refresh every 30 seconds straight from ESPN, and live games add play by play, team stats and win probability every 10 seconds. Kalshi, injuries and the model refresh about every minute during runs. Lines usually appear a day or less before tip-off, so later games may show the model alone. Gambling problem? Call 1-800-GAMBLER.</p>
@@ -311,7 +315,7 @@ function details(g){
   var extra='';
   if(c.series)extra+='<li>Season series: '+esc(c.series)+'</li>';
   (c.ats||[]).forEach(function(t){if(t.ats)extra+='<li>'+esc(t.team||'')+' against the spread: '+esc(t.ats)+'</li>'});
-  extra=extra?'<h3>Betting context</h3><ul>'+extra+'</ul>':'';
+  extra=extra?'<h3>Market context</h3><ul>'+extra+'</ul>':'';
   function team(t,side){var e=g.edges[side];return '<div><h3>'+esc(t.name)+'</h3><p class="muted" style="margin:0 0 4px">Advantages</p>'+ul(e.adv,'Nothing notable')+'<p class="muted" style="margin:0 0 4px">Disadvantages</p>'+ul(e.dis,'Nothing notable')+'</div>'}
   return '<details data-id="'+esc(g.id)+'"'+(opened[g.id]?' open':'')+'><summary>Matchup details</summary><div class="cols"><div><h3>Recent meetings</h3>'+ul(g.h2h,'No meetings in the last two seasons')+parts+extra+'</div>'+
   '<div><h3>Injuries</h3><p class="muted" style="margin:0 0 2px">'+esc(a.name)+'</p>'+ul(g.injuries.away,'No injuries reported')+'<p class="muted" style="margin:0 0 2px">'+esc(h.name)+'</p>'+ul(g.injuries.home,'No injuries reported')+(keyOut?'<h3>Estimated cost of missing players</h3>'+keyOut:'')+spots+'</div>'+
@@ -345,7 +349,7 @@ function card(g,i){
   var stats='<div class="stats"><div><small>Model spread</small><b>'+(g.model?esc(h.abbr)+' '+fmt(g.model.spread):'n/a')+'</b></div><div><small>Market average</small><b>'+(g.mkt!==null?esc(h.abbr)+' '+fmt(g.mkt):'n/a')+'</b></div><div><small>Model gap</small><b>'+(g.gap!==null?fmt(g.gap):'n/a')+'</b></div>'+(g.bestSpread!==null?'<div><small>Best estimate</small><b>'+esc(h.abbr)+' '+fmt(g.bestSpread)+'</b></div>':'')+'</div>'+totalLine(g);
   var big=g.gap!==null&&Math.abs(g.gap)>=1,edge;
   if(g.gap===null)edge='Not enough data for a model-versus-market comparison yet.';
-  else if(big)edge='The model likes the '+esc(g.gap>0?a.name:h.name)+' by '+Math.abs(g.gap).toFixed(1)+' points more than the market does.';
+  else if(big)edge='The model rates the '+esc(g.gap>0?a.name:h.name)+' '+Math.abs(g.gap).toFixed(1)+' points higher than the market does.';
   else edge='Model and market agree within a point.';
   var lad=g.all.length||g.model?'<div class="ladder">'+ladder(g,i)+'</div><div class="lines">'+(lines||'<span class="muted">No market lines posted yet.</span>')+'</div>':'';
   return '<article class="game"><div class="head"><div><h2>'+esc(a.name)+' at '+esc(h.name)+'</h2><p class="rec">'+rec+'</p></div><span class="time">'+timeStr(g.start)+'</span></div>'+
@@ -358,7 +362,7 @@ function alertsBox(list){
 }
 function record(r){
   var el=document.getElementById('record');
-  if(!r||!r.games){el.innerHTML='<div class="record"><h3>Track record</h3><p class="muted">The site saves every projection and grades it after the game. Results will show here once games have finished.</p></div>';return}
+  if(!r||!r.games){el.innerHTML='<div class="record"><h3>Research results</h3><p class="muted">The site saves every projection and grades it after the game. Results will show here once games have finished.</p></div>';return}
   var is=r.injury_scale!==undefined?' Injury estimates are scaled by '+r.injury_scale.toFixed(2)+' based on results so far.':'';
   var bw=r.blend_weight!==undefined?' The best-estimate blend currently puts '+Math.round(r.blend_weight*100)+'% weight on the market.':'';
   var m=r.market_mae!==undefined?' The market average’s was '+r.market_mae.toFixed(1)+' over '+r.market_games+' games.':'';
@@ -372,9 +376,9 @@ function record(r){
   if(r.line_move)rows.push('<li><b>Line movement</b>: after we first saw a line, it moved toward the model in '+r.line_move.toward_model+' of '+r.line_move.moved+' games that moved (average '+(r.line_move.avg_points>0?'+':'')+r.line_move.avg_points.toFixed(2)+' points toward the model).</li>');
   if(r.disagree)rows.push('<li><b>Big disagreements</b> (3+ points): '+r.disagree.games+' games. Model off by '+r.disagree.model_mae.toFixed(1)+' points, market off by '+r.disagree.market_mae.toFixed(1)+'. The model was closer in '+r.disagree.model_closer+'.</li>');
   if(r.totals)rows.push('<li><b>Totals</b>: model off by '+r.totals.model_mae.toFixed(1)+' points'+(r.totals.market_mae!==undefined?', DraftKings by '+r.totals.market_mae.toFixed(1):'')+'. The model runs '+Math.abs(r.totals.model_bias).toFixed(1)+' points '+(r.totals.model_bias>0?'high':'low')+' on average'+(r.totals.games>=10?', and is corrected for that automatically':'')+'.</li>');
-  if(r.paper){var pt=function(k,label){var v=r.paper[k];return v?label+': '+v.wins+'-'+(v.bets-v.wins)+' ('+(v.roi>=0?'+':'')+Math.round(v.roi*100)+'% return)':null};var pl=[pt('spread_1.5','spread bets on 1.5+ point gaps'),pt('spread_3','3+ points'),pt('spread_5','5+ points'),pt('total_3','totals 3+ points off'),pt('total_6','totals 6+ points off')].filter(Boolean);if(pl.length)rows.push('<li><b>Paper trading</b> (pretend $1 bets at -110 on the last line before tip-off): '+pl.join('; ')+'. Break-even is a 52.4% win rate. Small samples swing wildly; treat this as meaningful only after several hundred bets.</li>')}
+  if(r.paper){var pt=function(k,label){var v=r.paper[k];return v?label+': '+v.wins+'-'+(v.bets-v.wins)+' ('+(v.roi>=0?'+':'')+Math.round(v.roi*100)+'% return)':null};var pl=[pt('spread_1.5','spread bets on 1.5+ point gaps'),pt('spread_3','3+ points'),pt('spread_5','5+ points'),pt('total_3','totals 3+ points off'),pt('total_6','totals 6+ points off')].filter(Boolean);if(pl.length)rows.push('<li><b>Market-efficiency test</b> (hypothetical, no real money: what following the model against the last line before tip-off would have returned at standard -110 prices; <a href="learn.html">why 52.4% is break-even</a>): '+pl.join('; ')+'. Break-even is a 52.4% win rate. Small samples swing wildly; treat this as meaningful only after several hundred bets.</li>')}
   if(r.live){var parts=Object.keys(r.live).map(function(k){var v=r.live[k];return (k==='OT'?'overtime':'quarter '+k)+': model '+v.model_brier.toFixed(3)+' vs ESPN '+v.espn_brier.toFixed(3)+' ('+v.games+' games)'});rows.push('<li><b>Live win chances</b> (end of each period, Brier score): '+parts.join('; ')+'.</li>')}
-  el.innerHTML='<div class="record"><h3>Track record</h3><p>Over '+r.games+' graded games, the model’s spread was off by '+r.model_mae.toFixed(1)+' points on average and picked the winner '+Math.round(r.model_winner_pct*100)+'% of the time.'+m+bw+is+'</p>'+small+(rows.length?'<ul>'+rows.join('')+'</ul>':'')+'</div>';
+  el.innerHTML='<div class="record"><h3>Research results</h3><p>Over '+r.games+' graded games, the model’s spread was off by '+r.model_mae.toFixed(1)+' points on average and picked the winner '+Math.round(r.model_winner_pct*100)+'% of the time.'+m+bw+is+'</p>'+small+(rows.length?'<ul>'+rows.join('')+'</ul>':'')+'</div>';
 }
 function render(){
   if(!data)return;
@@ -391,7 +395,7 @@ function render(){
     html+=card(g,i)});
   box.innerHTML=html;
   btn.setAttribute('aria-pressed',sorted);
-  btn.textContent=sorted?'Back to schedule order':'Sort by biggest model gap';
+  btn.textContent=sorted?'Back to schedule order':'Sort by model–market gap';
 }
 box.addEventListener('toggle',function(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.dataset.id){opened[d.dataset.id]=d.open}},true);
 btn.addEventListener('click',function(){sorted=!sorted;lastSig='';render()});
