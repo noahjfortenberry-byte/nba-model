@@ -43,7 +43,7 @@ footer{margin-top:40px;border-top:1px solid var(--rule);padding-top:14px;color:v
 </header>
 
 <h2>Why this exists</h2>
-<p>Prediction markets and sports betting are heavily promoted online, often with cherry-picked wins. This project tries to show the statistics behind them in the open: what a price implies, how accurate the lines are, and how hard they are to beat, using a real model that is graded in public. The <a href="learn.html">Learn the math</a> page has interactive calculators for the concepts.</p>
+<p>Prediction markets and sportsbooks are heavily promoted online, often with cherry-picked wins and little explanation of how they work. This project is an educational resource that shows the statistics behind them in the open: what a price implies, how accurate the lines are, and how hard they are to beat, using a real model that is graded in public. The <a href="learn.html">Learn the math</a> page has interactive calculators for the concepts.</p>
 
 <h2>Research question</h2>
 <p>Can a transparent statistical model built only from public data (scores, schedules, injury reports) match or beat the closing lines from sportsbooks and Kalshi, and where do the two disagree? The project is designed so that the answer can be <em>no</em>, and is reported either way.</p>
@@ -94,14 +94,14 @@ footer{margin-top:40px;border-top:1px solid var(--rule);padding-top:14px;color:v
 <li>Injury and lineup effects cannot be backtested because there is no historical injury or market-line data; they are only measured going forward.</li>
 <li>The model uses scores and schedules, while the market also sees lineups, news and sharp money. It is expected to be slightly worse than closing lines, and so far it is roughly tied in a small sample.</li>
 <li>Sample sizes are small: conclusions about edges need hundreds of graded games.</li>
-<li>Nothing here is betting advice or a source of picks.</li>
+<li>Nothing here is advice or a source of picks.</li>
 </ul>
 
 <h2>Reproduce it</h2>
 <p>Source code, tests and the backtest scripts are in the <a href="https://github.com/noahjfortenberry-byte/nba-model">GitHub repository</a>. The saved predictions, including per-book closing lines, are available as <a href="https://raw.githubusercontent.com/noahjfortenberry-byte/nba-model/data/predictions.json">JSON</a>.</p>
 
 <footer>
-<p>Built by Noah Fortenberry. Data from ESPN, The Odds API and Kalshi. Research and education only. Gambling problem? Call 1-800-GAMBLER.</p>
+<p>Built by Noah Fortenberry. Data from ESPN, The Odds API and Kalshi. Educational content only.</p>
 </footer>
 </main>
 <script>

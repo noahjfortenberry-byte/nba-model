@@ -4,11 +4,11 @@
 
 An open sports data and statistics education project aimed at a younger audience that sees heavy sports-betting and prediction-market promotion. It teaches the math behind betting (implied probability, the sportsbook's cut, expected value, parlays, luck vs. skill, variance) with interactive calculators and live NBA data. **Question:** can a transparent model built only from public data (scores, schedules, injury reports) match or beat the closing lines from sportsbooks and Kalshi, and where do the two disagree? Every projection is saved before the game, graded afterward, and published, so the answer is measured rather than claimed.
 
-Research and education only. Not betting advice.
+Educational content only.
 
 ## What it does
 
-- Learn-the-math page: five interactive tools (odds and vig, break-even and expected value, parlays, luck vs. skill, variance simulator) plus myths and responsible-gambling resources. Pure client-side JavaScript with its own tests (`tests/test_odds.js`); nothing is tracked.
+- Learn-the-math page: five interactive tools (odds and vig, break-even and expected value, parlays, luck vs. skill, variance simulator), a sportsbook-vs-prediction-market explainer, and common myths. Pure client-side JavaScript with its own tests (`tests/test_odds.js`); nothing is tracked.
 - Automated data pipeline: GitHub Actions pulls ESPN, The Odds API and Kalshi data about once a minute, refits the model, and publishes static JSON (no servers, no hosting cost).
 - Statistical model: opponent-adjusted offense/defense ratings with a carry-over prior, fitted home court, ridge-regression schedule effects, player-level injury sizing, and a separate totals model.
 - Walk-forward backtest on about 4,000 games across four seasons: every game is predicted using only earlier games.

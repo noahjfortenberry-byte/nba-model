@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Learn the math · NBA Odds Lab</title>
-<meta name="description" content="Free, no-signup tools that explain the statistics behind sports betting and prediction markets: implied probability, the sportsbook's cut, expected value, parlays, luck versus skill, and variance.">
+<meta name="description" content="A free educational guide to how sportsbooks and prediction markets work: implied probability, the sportsbook's cut, expected value, parlays, luck versus skill, and variance, with interactive tools.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap">
 <style>
 :root{--paper:#fff;--ink:#000;--mute:#5c5f63;--rule:#d5d7da;--soft:#f3f4f5;--bar:#000;color-scheme:light}
@@ -41,9 +41,9 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--ink)}
 .hist i{flex:1;background:var(--bar);min-height:1px}
 .hist i.neg{opacity:.35}
 .axis{display:flex;justify-content:space-between;color:var(--mute);font-size:.82rem}
+.cmp{width:100%;border-collapse:collapse;font-size:.93rem;margin:6px 0 10px}.cmp th,.cmp td{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule)}.cmp th{border-bottom:2px solid var(--ink);font-weight:600}.cmp td:first-child{font-weight:600;width:24%}
 ul{margin:8px 0 12px;padding-left:20px}
 li{margin:0 0 7px}
-.help{margin-top:36px;padding:14px 16px;border:2px solid var(--ink)}
 footer{margin-top:40px;border-top:1px solid var(--rule);padding-top:14px;color:var(--mute);font-size:.92rem}
 </style>
 </head>
@@ -51,11 +51,11 @@ footer{margin-top:40px;border-top:1px solid var(--rule);padding-top:14px;color:v
 <main>
 <header>
 <h1>Learn the math</h1>
-<p class="lead">Five short tools that show what sports betting and prediction market prices really mean. No sign-up, no ads, nothing is tracked, and nothing here tells you what to bet.</p>
+<p class="lead">An educational guide to how sportsbooks and prediction markets work, with five interactive tools that show what their prices really mean. No sign-up, no ads, nothing is tracked.</p>
 <a class="back" href="./">← Back to the live lab</a>
 </header>
 
-<div class="callout"><b>Read this first.</b> Betting is paid entertainment, not an income plan. Sportsbooks build a margin into every price, so over time the average bettor loses money. Only bet money you can afford to lose, and legal age limits apply (usually 21 in the US).</div>
+<div class="callout"><b>What this is.</b> A plain-language guide to how sportsbooks and prediction markets work, built on live NBA data. It explains the math, it does not tell anyone what to bet.</div>
 
 <h2>The vocabulary</h2>
 <div class="gloss">
@@ -65,6 +65,23 @@ footer{margin-top:40px;border-top:1px solid var(--rule);padding-top:14px;color:v
 <div><h3>Implied probability</h3><p>The chance a price says something has. At -110 that is 52.4%. It is not a prediction, it is the price.</p></div>
 <div><h3>Vig (juice, hold)</h3><p>The sportsbook&rsquo;s built-in cut. Both sides of a standard -110 line cost more than a fair coin flip would.</p></div>
 <div><h3>Prediction market</h3><p>A market where you trade yes/no contracts that pay $1 if the event happens. A 62&cent; price implies a 62% chance, plus fees.</p></div>
+</div>
+
+<h2>How the two kinds of markets work</h2>
+<p>Sportsbooks and prediction markets both put a price on an outcome, but they are built differently. Knowing the difference explains why the same game can have different prices in each.</p>
+<div class="tool" style="padding:0 16px 8px">
+<table class="cmp">
+<thead><tr><th></th><th>Sportsbook</th><th>Prediction market (like Kalshi)</th></tr></thead>
+<tbody>
+<tr><td>Who is on the other side?</td><td>The sportsbook itself, which sets the line.</td><td>Other traders. The exchange matches buyers and sellers.</td></tr>
+<tr><td>How is the price shown?</td><td>American odds or a point spread.</td><td>A contract price from 1&cent; to 99&cent; that pays $1 if the event happens, so 62&cent; implies about 62%.</td></tr>
+<tr><td>Where is the cut?</td><td>Built into the odds (the vig), so both sides cost more than fair.</td><td>Mostly trading fees and the gap between the buy and sell price.</td></tr>
+<tr><td>Who sets the price?</td><td>The book&rsquo;s traders and models, adjusted for bets coming in.</td><td>Supply and demand among traders.</td></tr>
+<tr><td>Bet types</td><td>Spreads, moneylines, totals, props, parlays.</td><td>Mostly yes/no contracts, such as &ldquo;will this team win?&rdquo;</td></tr>
+<tr><td>Rules for winners</td><td>Books can limit or close accounts that win consistently.</td><td>Generally open to anyone; prices adjust instead.</td></tr>
+</tbody>
+</table>
+<p class="note" style="margin:0 0 8px">Because both are efficient in different ways, comparing their prices is one of the best ways to see how much the market agrees. That comparison is what the <a href="./">live lab</a> shows for every NBA game.</p>
 </div>
 
 <h2>1. What does a price really say?</h2>
@@ -115,13 +132,8 @@ footer{margin-top:40px;border-top:1px solid var(--rule);padding-top:14px;color:v
 <h2>What this project&rsquo;s model shows</h2>
 <p>This site runs a real team-rating model and grades it in public against sportsbook and Kalshi prices. In backtests it picks about 67% of winners, yet in early live tests it has not shown an edge against the market. That is the core lesson: markets are hard to beat, and sounding right is not the same as being profitable. See the <a href="./">live results</a> and the <a href="methodology.html">full method</a>.</p>
 
-<div class="help">
-<h3>If betting stops being fun</h3>
-<p style="margin:0">Free, confidential help is available 24/7. In the US call or text <b>1-800-GAMBLER</b> (1-800-426-2537) or <b>1-800-522-4700</b> (National Problem Gambling Helpline), or chat at ncpgambling.org.</p>
-</div>
-
 <footer>
-<p>Built by Noah Fortenberry as an education and research project. Not betting advice, picks, or a recommendation to gamble. Calculations run in your browser; nothing is stored or sent anywhere.</p>
+<p>Built by Noah Fortenberry as an education and research project. Educational content only, not advice or picks. Calculations run in your browser; nothing is stored or sent anywhere.</p>
 </footer>
 </main>
 <script src="odds.js"></script>
