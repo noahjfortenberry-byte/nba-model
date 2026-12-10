@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Method &amp; findings · NBA Odds Lab</title>
 <meta name="description" content="Design, validation and results of an open NBA research project: a live data pipeline, a walk-forward backtest of a team-rating model, and a public track record against sportsbook and Kalshi lines.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="NBA Odds Lab: method and findings">
+<meta property="og:description" content="Architecture, walk-forward backtest, and live results of an open sports data education project.">
+<meta property="og:image" content="https://noahjfortenberry-byte.github.io/nba-model/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap">
 <style>
 :root{--paper:#fff;--ink:#000;--mute:#5c5f63;--rule:#d5d7da;color-scheme:light}
@@ -58,6 +63,34 @@ footer{margin-top:40px;border-top:1px solid var(--rule);padding-top:14px;color:v
 <h2>System</h2>
 <p>A scheduled GitHub Actions job pulls data about once a minute, refits the model, saves every projection, grades finished games, and publishes the results as static JSON. The website is a static page that reads that JSON, so the whole project runs at no hosting cost and every number on the page can be traced to a downloadable file. The code has an automated test suite (41 tests).</p>
 
+<h2>Architecture</h2>
+<p>Everything runs on free GitHub infrastructure. There is no server and no database: a scheduled job writes JSON, and a static page reads it.</p>
+<svg viewBox="0 0 720 220" role="img" aria-label="Architecture diagram: ESPN, The Odds API and Kalshi feed a GitHub Actions job that publishes JSON to a data branch, which the static website reads" style="width:100%;height:auto;font-family:Jost,system-ui,sans-serif;font-size:13px;color:var(--ink)">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.5">
+<rect x="6" y="20" width="150" height="46"/><rect x="6" y="82" width="150" height="46"/><rect x="6" y="144" width="150" height="46"/>
+<rect x="232" y="40" width="200" height="130"/>
+<rect x="508" y="20" width="190" height="50"/>
+<rect x="508" y="124" width="190" height="76"/>
+<path d="M156 43H232" marker-end="url(#ar)"/><path d="M156 105H232" marker-end="url(#ar)"/><path d="M156 167H232" marker-end="url(#ar)"/>
+<path d="M432 60H470V45H508" marker-end="url(#ar)"/>
+<path d="M603 70V124" marker-end="url(#ar)"/>
+</g>
+<g fill="currentColor">
+<text x="81" y="47" text-anchor="middle">ESPN</text><text x="81" y="109" text-anchor="middle">The Odds API</text><text x="81" y="171" text-anchor="middle">Kalshi</text>
+<text x="332" y="76" text-anchor="middle" font-weight="600">GitHub Actions</text>
+<text x="332" y="98" text-anchor="middle">about once a minute:</text>
+<text x="332" y="118" text-anchor="middle">fetch data, refit the model,</text>
+<text x="332" y="136" text-anchor="middle">grade games, archive lines</text>
+<text x="603" y="40" text-anchor="middle" font-weight="600">JSON on the data branch</text>
+<text x="603" y="57" text-anchor="middle" font-size="12">predictions, odds, history</text>
+<text x="613" y="101" font-size="12">read every 60s</text>
+<text x="603" y="150" text-anchor="middle" font-weight="600">Static website</text>
+<text x="603" y="168" text-anchor="middle" font-size="12">GitHub Pages; also reads live</text>
+<text x="603" y="184" text-anchor="middle" font-size="12">scores straight from ESPN</text>
+</g></svg>
+<p class="note">Languages and tools: Python (model, pipeline, tests), JavaScript (site and calculators), GitHub Actions, GitHub Pages. 41 Python tests and a JavaScript test file run on every push.</p>
+
 <h2>The model</h2>
 <ul>
 <li><b>Team ratings:</b> opponent-adjusted offense and defense, fitted iteratively with shrinkage. Each team starts the season at 70% of its prior-season rating and moves toward this season&rsquo;s results, with recent games weighted more (60-day half-life).</li>
@@ -70,24 +103,28 @@ footer{margin-top:40px;border-top:1px solid var(--rule);padding-top:14px;color:v
 <h2>Validation: walk-forward backtest</h2>
 <p>Each past game was predicted using only games played before it, refitting weekly, over 2024&ndash;2027 (about 4,000 games). Settings were chosen by this replay.</p>
 <table>
-<thead><tr><th>Measure</th><th class="n">Before tuning</th><th class="n">After tuning</th></tr></thead>
+<thead><tr><th>Predictor</th><th class="n">Margin error (pts)</th><th class="n">Winners right</th><th class="n">Win-prob error (Brier)</th></tr></thead>
 <tbody>
-<tr><td>Margin error (RMSE, points)</td><td class="n">14.73</td><td class="n">14.27</td></tr>
-<tr><td>Winners picked correctly</td><td class="n">64.1%</td><td class="n">66.6%</td></tr>
-<tr><td>Win probability error (Brier, lower is better)</td><td class="n">0.220</td><td class="n">0.210</td></tr>
-<tr><td>Early-season margin error (first 30 days)</td><td class="n">14.32</td><td class="n">13.68</td></tr>
-<tr><td>Total points error (RMSE; league average alone: 20.03)</td><td class="n">18.88</td><td class="n">18.78</td></tr>
+<tr><td>Home court only (baseline)</td><td class="n">15.96</td><td class="n">54.5%</td><td class="n">0.249</td></tr>
+<tr><td>Team ratings, no carry-over</td><td class="n">14.43</td><td class="n">65.7%</td><td class="n">0.213</td></tr>
+<tr><td>Team ratings, current model</td><td class="n">14.33</td><td class="n">66.6%</td><td class="n">0.211</td></tr>
 </tbody>
 </table>
-<p class="note">The settings were fitted on the same games used for this table, so true out-of-sample accuracy is probably slightly worse.</p>
+<p class="note">4,004 games, 2024&ndash;2027 seasons. Margin error is RMSE of the final point margin; Brier of 0.25 is a coin flip. Reproduce it with <code>python scripts/backtest.py --fetch</code> (about 10 seconds). The tuning choices were made on these same games, so true out-of-sample accuracy is probably slightly lower.</p>
+
 
 <h3>What did not help</h3>
-<p>Capping blowout margins, weighting recent form harder, and blending short and long rating windows all landed within noise of the tuned model (margin error 14.26&ndash;14.29, or worse for tighter caps). Ratings built from scores appear to hit a ceiling near 14.3 points.</p>
+<p>Capping blowout margins, weighting recent form harder, and blending short and long rating windows all landed within noise of the tuned model (or worse, for tighter caps). Ratings built from scores appear to hit a ceiling near 14.3 points. These were separate exploratory experiments and are not part of the reproducible script. The same experiments found that giving totals their own faster-moving ratings trimmed total-points error slightly (about 18.9 to 18.8 points, against 20.0 for a league-average guess).</p>
 
 <h2>Live results vs. the market</h2>
 <p>Every projection is saved before the game and graded afterward. These numbers load from the live data file:</p>
 <div id="live" class="callout">Loading&hellip;</div>
 <p class="note">Differences this small are not statistically meaningful until several hundred games are graded. The &ldquo;market-efficiency test&rdquo; on the main page is hypothetical (no real money), scoring what would have happened if the model were followed against the last line before tip-off.</p>
+
+<h2>Screens</h2>
+<p><img src="img/home.png" alt="Live game card showing model, sportsbook and Kalshi prices" style="width:100%;height:auto;border:1px solid var(--rule)" loading="lazy"></p>
+<p><img src="img/results.png" alt="Research results panel with model versus market scores" style="width:100%;height:auto;border:1px solid var(--rule)" loading="lazy"></p>
+<p><img src="img/simulator.png" alt="Variance simulator on the Learn the math page" style="width:100%;height:auto;border:1px solid var(--rule)" loading="lazy"></p>
 
 <h2>Limitations</h2>
 <ul>
@@ -101,7 +138,7 @@ footer{margin-top:40px;border-top:1px solid var(--rule);padding-top:14px;color:v
 <p>Source code, tests and the backtest scripts are in the <a href="https://github.com/noahjfortenberry-byte/nba-model">GitHub repository</a>. The saved predictions, including per-book closing lines, are available as <a href="https://raw.githubusercontent.com/noahjfortenberry-byte/nba-model/data/predictions.json">JSON</a>.</p>
 
 <footer>
-<p>Built by Noah Fortenberry. Data from ESPN, The Odds API and Kalshi. Educational content only.</p>
+<p>Built by Noah Fortenberry. Data from ESPN, The Odds API and Kalshi. Educational content only. Not affiliated with the NBA, ESPN, Kalshi, The Odds API, or any sportsbook.</p>
 </footer>
 </main>
 <script>

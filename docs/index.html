@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NBA Odds Lab</title>
 <meta name="description" content="Learn the statistics behind sports betting and prediction markets using live NBA data: what odds really mean, how accurate the lines are, and why beating them is so hard. Free, no sign-up, not betting advice.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NBA Odds Lab: learn the math behind sports betting">
+<meta property="og:description" content="Free, interactive guide to how sportsbooks and prediction markets work, with live NBA data and a public, self-grading model.">
+<meta property="og:image" content="https://noahjfortenberry-byte.github.io/nba-model/img/og.png">
+<meta property="og:url" content="https://noahjfortenberry-byte.github.io/nba-model/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23a3a8ae' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap">
 <style>
@@ -19,7 +25,7 @@ header::after{content:"";position:absolute;right:-48px;top:-56px;width:210px;hei
 h1{font-size:clamp(2.4rem,7vw,3.6rem);font-weight:300;line-height:1;margin:0 0 14px;letter-spacing:-.01em}
 .sub{margin:0;max-width:46ch;color:var(--mute);padding-right:110px}
 .links{display:flex;flex-wrap:wrap;gap:6px 22px;margin:18px 0 0;font-size:.95rem;font-weight:500}.links a{color:var(--ink)}
-.notice a,footer a{color:var(--ink)}
+.notice a,footer a,.record a{color:var(--ink)}
 .notice{margin:24px 0 18px;padding:10px 0 10px 14px;border-left:4px solid var(--ink);font-size:.95rem}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
 .bar span{color:var(--mute);font-size:.95rem}
@@ -96,8 +102,9 @@ footer p{margin:0 0 10px}
 <footer>
 <p><b>About.</b> Built by Noah Fortenberry as a sports data and statistics education project: a data pipeline, a statistical model, a walk-forward backtest and a public, self-grading track record, all running automatically on GitHub. See <a href="learn.html">Learn the math</a> for the concepts and <a href="methodology.html">Method &amp; findings</a> for the design, results and limits.</p>
 <p>Spreads are for the home team, and a negative number means the home team is favored. The model gap is the model spread minus the average of all market lines.</p>
-<p>The model rates every team’s offense and defense from all of this season’s results (plus a light weight on last season), adjusts for the strength of opponents faced, and weights recent games more. It adds home court and schedule spots (back-to-backs, dense stretches, travel, altitude), with the size of each effect learned from past games. Injuries are priced player by player from each player’s per-minute production and minutes; those conversion factors are estimates and have not been validated. Injury estimates are rescaled automatically once enough games are graded. Best estimate blends the model with the market average, and the blend weight is refit from the track record once enough games are graded. Win chances from ESPN’s own predictor (BPI) are shown when available. The Kalshi spread is the point where the market’s chance of covering crosses 50%.</p>
+<p>The model rates every team’s offense and defense from all of this season’s results (each team starts the season at 70% of its rating from last season), adjusts for the strength of opponents faced, and weights recent games more. It adds home court and schedule spots (back-to-backs, dense stretches, travel, altitude), with the size of each effect learned from past games. Injuries are priced player by player from each player’s per-minute production and minutes; those conversion factors are estimates and have not been validated. Injury estimates are rescaled automatically once enough games are graded. Best estimate blends the model with the market average, and the blend weight is refit from the track record once enough games are graded. Win chances from ESPN’s own predictor (BPI) are shown when available. The Kalshi spread is the point where the market’s chance of covering crosses 50%.</p>
 <p>Data from ESPN (schedule, DraftKings lines, injuries, standings) and Kalshi. Sportsbook lines and win chances refresh every 30 seconds straight from ESPN, and live games add play by play, team stats and win probability every 10 seconds. Kalshi, injuries and the model refresh about every minute during runs. Lines usually appear a day or less before tip-off, so later games may show the model alone.</p>
+<p>This is an independent educational project and is not affiliated with or endorsed by the NBA, ESPN, Kalshi, The Odds API, or any sportsbook. Team names and brand colors are used only to identify data sources.</p>
 </footer>
 </main>
 <script>

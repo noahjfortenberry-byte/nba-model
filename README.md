@@ -1,5 +1,9 @@
 # NBA Odds Lab
 
+[![Tests](https://github.com/noahjfortenberry-byte/nba-model/actions/workflows/tests.yml/badge.svg)](https://github.com/noahjfortenberry-byte/nba-model/actions/workflows/tests.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Python](https://img.shields.io/badge/python-3.12-blue) ![No server](https://img.shields.io/badge/hosting-static%20%2B%20GitHub%20Actions-lightgrey)
+
+![NBA Odds Lab: live game with model, sportsbook and Kalshi prices](docs/img/home.png)
+
 **Live site:** https://noahjfortenberry-byte.github.io/nba-model/ &nbsp;|&nbsp; **Learn the math:** https://noahjfortenberry-byte.github.io/nba-model/learn.html &nbsp;|&nbsp; **Method & findings:** https://noahjfortenberry-byte.github.io/nba-model/methodology.html
 
 An open sports data and statistics education project aimed at a younger audience that sees heavy sports-betting and prediction-market promotion. It teaches the math behind betting (implied probability, the sportsbook's cut, expected value, parlays, luck vs. skill, variance) with interactive calculators and live NBA data. **Question:** can a transparent model built only from public data (scores, schedules, injury reports) match or beat the closing lines from sportsbooks and Kalshi, and where do the two disagree? Every projection is saved before the game, graded afterward, and published, so the answer is measured rather than claimed.
@@ -18,11 +22,13 @@ Educational content only.
 
 ## Results so far
 
-| Backtest (about 4,000 games) | Before tuning | After tuning |
-|---|---|---|
-| Margin error (RMSE, points) | 14.73 | 14.27 |
-| Winners picked correctly | 64.1% | 66.6% |
-| Win probability error (Brier) | 0.220 | 0.210 |
+| Walk-forward backtest, 4,004 games (2024-2027) | Margin error (pts) | Winners right | Brier |
+|---|---|---|---|
+| Home court only (baseline) | 15.96 | 54.5% | 0.249 |
+| Team ratings, no carry-over | 14.43 | 65.7% | 0.213 |
+| Team ratings, current model | 14.33 | 66.6% | 0.211 |
+
+Reproduce with `python scripts/backtest.py --fetch` (about 10 seconds).
 
 Live results against the market are tracked on the site. In a small early sample (39 games) the model was roughly tied with the market and not yet profitable in the hypothetical test; that is the expected outcome for a model without lineup information, and it is reported as-is. Ideas that did not help (blowout caps, extra recency weighting, blended windows) are documented in the methodology page.
 
@@ -86,7 +92,42 @@ GitHub emails the repository owner when a run fails. The site keeps showing the 
 - `tests/` checks the math
 
 ## Tuning notes (Dec 2026)
-- Ratings were tuned by replaying four seasons of games (about 4,000 games). Margin error settled near 14.27 points; margin caps, short-term form, and blends of short and long windows made no measurable difference.
-- Totals use their own faster-moving ratings (half-life 20 days), which cut total error from 18.88 to about 18.78 points in the replay.
+- Ratings were tuned by replaying four seasons of games (about 4,000 games). Margin error settled near 14.3 points; margin caps, short-term form, and blends of short and long windows made no measurable difference.
+- Totals use their own faster-moving ratings (half-life 20 days), which trimmed total-points error from about 18.9 to 18.8 in an exploratory replay (not in the backtest script).
 - Every graded game keeps the last lines seen before tip-off (per book and Kalshi), so the track record includes a paper-trading summary at -110 prices. Predictions are kept for 800 days.
 - Injury impact is still judgment-based and cannot be tested on past games (no historical injury data); it self-calibrates as games are graded.
+
+## Run it yourself
+
+```bash
+git clone https://github.com/noahjfortenberry-byte/nba-model.git
+cd nba-model
+python -m unittest discover -s tests      # 41 Python tests
+node tests/test_odds.js                   # calculator math checks
+python scripts/backtest.py --fetch        # reproduce the backtest table (about 10 seconds)
+python scripts/update.py                  # one full data refresh (needs network access to ESPN and Kalshi)
+```
+
+No dependencies beyond the Python and Node standard libraries. Optional: an `ODDS_API_KEY` repository secret adds more sportsbooks.
+
+## Repository map
+
+| Path | What it is |
+|---|---|
+| `scripts/update.py` | Data pipeline: fetches lines and results, builds each game's projection, grades finished games, writes the JSON the site reads |
+| `scripts/ratings.py` | Team ratings, home court and schedule-effect model |
+| `scripts/players.py` | Player-level injury sizing |
+| `scripts/backtest.py` | Walk-forward backtest (reproduces the results table) |
+| `docs/index.html` | The live site (single static page) |
+| `docs/learn.html`, `docs/odds.js` | Interactive betting-math tools and their tested logic |
+| `docs/methodology.html` | Case study: architecture, validation, limits |
+| `tests/` | Python and JavaScript tests |
+| `.github/workflows/` | `update.yml` (the data job) and `tests.yml` (CI) |
+
+## Data and attribution
+
+Game data, injuries and ESPN win probabilities come from ESPN's public endpoints; prediction market prices from Kalshi; additional sportsbook lines from The Odds API. This is an independent educational project, not affiliated with or endorsed by any of them. Check each provider's terms before reusing their data.
+
+## License
+
+MIT, see `LICENSE`.
