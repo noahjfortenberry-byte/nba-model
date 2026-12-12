@@ -1,0 +1,3862 @@
+{
+ "generated_at": "2026-12-12T14:21:45+00:00",
+ "season": 2027,
+ "sources": {
+  "kalshi_markets": 8,
+  "odds_api": true,
+  "odds_api_requests_left": "360"
+ },
+ "constants": {
+  "home_court": 2.3,
+  "back_to_back": -2.0,
+  "game_sd": 12.5
+ },
+ "track_record": {
+  "games": 53,
+  "model_mae": 11.08,
+  "market_mae": 11.18,
+  "market_games": 53,
+  "injury_scale": 1.2,
+  "blend_weight": 0.15,
+  "model_winner_pct": 0.642,
+  "brier_model": 0.2282,
+  "brier_market": 0.2337,
+  "brier_model_same_games": 0.2282,
+  "brier_games": 45,
+  "calibration": [
+   {
+    "lo": 0,
+    "hi": 0.35,
+    "n": 9,
+    "pred": 0.239,
+    "actual": 0.222
+   },
+   {
+    "lo": 0.35,
+    "hi": 0.5,
+    "n": 11,
+    "pred": 0.437,
+    "actual": 0.364
+   },
+   {
+    "lo": 0.5,
+    "hi": 0.65,
+    "n": 13,
+    "pred": 0.573,
+    "actual": 0.615
+   },
+   {
+    "lo": 0.65,
+    "hi": 1.0,
+    "n": 12,
+    "pred": 0.8,
+    "actual": 0.667
+   }
+  ],
+  "line_move": {
+   "moved": 44,
+   "toward_model": 30,
+   "avg_points": 0.74
+  },
+  "disagree": {
+   "games": 13,
+   "model_mae": 9.02,
+   "market_mae": 9.92,
+   "model_closer": 7
+  },
+  "totals": {
+   "games": 45,
+   "model_mae": 14.3,
+   "model_bias": -0.4,
+   "market_mae": 14.08,
+   "market_games": 45
+  },
+  "paper": {
+   "spread_1.5": {
+    "bets": 27,
+    "wins": 15,
+    "pct": 0.556,
+    "roi": 0.061
+   },
+   "spread_3": {
+    "bets": 13,
+    "wins": 8,
+    "pct": 0.615,
+    "roi": 0.175
+   },
+   "spread_5": {
+    "bets": 3,
+    "wins": 2,
+    "pct": 0.667,
+    "roi": 0.273
+   },
+   "total_3": {
+    "bets": 19,
+    "wins": 11,
+    "pct": 0.579,
+    "roi": 0.105
+   },
+   "total_6": {
+    "bets": 3,
+    "wins": 1,
+    "pct": 0.333,
+    "roi": -0.364
+   }
+  },
+  "live": {
+   "1": {
+    "games": 45,
+    "model_brier": 0.2419,
+    "espn_brier": 0.2336
+   },
+   "2": {
+    "games": 45,
+    "model_brier": 0.2015,
+    "espn_brier": 0.2175
+   },
+   "3": {
+    "games": 45,
+    "model_brier": 0.1645,
+    "espn_brier": 0.1629
+   },
+   "4": {
+    "games": 41,
+    "model_brier": 0.0127,
+    "espn_brier": 0.0117
+   },
+   "OT": {
+    "games": 1,
+    "model_brier": 0.0,
+    "espn_brier": 0.0
+   }
+  }
+ },
+ "league": {
+  "games_used": 1587,
+  "home_court": 1.44,
+  "avg_points": 112.4,
+  "residual_sd": 14.75,
+  "effects": {
+   "back_to_back": -1.74,
+   "rested": 0.3,
+   "three_in_four": -0.65,
+   "four_in_six": -0.4,
+   "travel_1000mi": -0.6,
+   "altitude": 0.79
+  },
+  "teams": {
+   "ATL": {
+    "off": 1.5,
+    "def": -0.8,
+    "net": 2.3
+   },
+   "HOU": {
+    "off": 4.2,
+    "def": -3.3,
+    "net": 7.5
+   },
+   "IND": {
+    "off": -0.8,
+    "def": 1.6,
+    "net": -2.4
+   },
+   "LAC": {
+    "off": -2.1,
+    "def": 0.7,
+    "net": -2.8
+   },
+   "LAL": {
+    "off": 2.9,
+    "def": -0.5,
+    "net": 3.4
+   },
+   "MIA": {
+    "off": 5.9,
+    "def": 3.5,
+    "net": 2.4
+   },
+   "MIL": {
+    "off": -1.1,
+    "def": 5.4,
+    "net": -6.5
+   },
+   "MIN": {
+    "off": 1.6,
+    "def": -4.0,
+    "net": 5.6
+   },
+   "BKN": {
+    "off": -2.5,
+    "def": 3.1,
+    "net": -5.6
+   },
+   "NYK": {
+    "off": -2.6,
+    "def": -4.9,
+    "net": 2.3
+   },
+   "ORL": {
+    "off": -3.0,
+    "def": -2.4,
+    "net": -0.6
+   },
+   "BOS": {
+    "off": -1.6,
+    "def": -9.1,
+    "net": 7.5
+   },
+   "PHI": {
+    "off": -0.3,
+    "def": -0.5,
+    "net": 0.3
+   },
+   "PHX": {
+    "off": -1.2,
+    "def": 0.1,
+    "net": -1.3
+   },
+   "POR": {
+    "off": 0.7,
+    "def": -1.8,
+    "net": 2.5
+   },
+   "SAC": {
+    "off": -4.7,
+    "def": 4.1,
+    "net": -8.9
+   },
+   "SAS": {
+    "off": 3.3,
+    "def": -5.0,
+    "net": 8.3
+   },
+   "OKC": {
+    "off": 0.6,
+    "def": -2.6,
+    "net": 3.2
+   },
+   "UTA": {
+    "off": -0.7,
+    "def": 2.6,
+    "net": -3.4
+   },
+   "WAS": {
+    "off": -1.5,
+    "def": 4.7,
+    "net": -6.2
+   },
+   "TOR": {
+    "off": 0.7,
+    "def": -0.7,
+    "net": 1.3
+   },
+   "MEM": {
+    "off": 0.5,
+    "def": -2.1,
+    "net": 2.6
+   },
+   "NOP": {
+    "off": 1.1,
+    "def": 6.7,
+    "net": -5.6
+   },
+   "CHA": {
+    "off": -5.9,
+    "def": -1.6,
+    "net": -4.3
+   },
+   "CHI": {
+    "off": 1.4,
+    "def": 6.3,
+    "net": -4.9
+   },
+   "CLE": {
+    "off": 1.7,
+    "def": 4.0,
+    "net": -2.4
+   },
+   "DAL": {
+    "off": 0.7,
+    "def": 0.2,
+    "net": 0.4
+   },
+   "DEN": {
+    "off": 2.6,
+    "def": 2.7,
+    "net": -0.1
+   },
+   "DET": {
+    "off": -0.7,
+    "def": -5.9,
+    "net": 5.2
+   },
+   "GSW": {
+    "off": -0.5,
+    "def": -0.6,
+    "net": 0.1
+   }
+  }
+ },
+ "alerts": [
+  {
+   "t": "2026-12-12T05:00:32+00:00",
+   "kind": "injury",
+   "text": "MIN @ UTAH: LaMelo Ball is out (worth about 2.2 points)"
+  },
+  {
+   "t": "2026-12-12T05:00:32+00:00",
+   "kind": "injury",
+   "text": "GS @ MEM: Cameron Boozer is out (worth about 3.0 points)"
+  },
+  {
+   "t": "2026-12-12T05:00:32+00:00",
+   "kind": "injury",
+   "text": "GS @ MEM: Ty Jerome is out (worth about 3.5 points)"
+  },
+  {
+   "t": "2026-12-12T05:00:32+00:00",
+   "kind": "injury",
+   "text": "PHI @ ORL: Jaylen Brown is out (worth about 3.0 points)"
+  },
+  {
+   "t": "2026-12-12T05:00:32+00:00",
+   "kind": "injury",
+   "text": "BKN @ DET: Cade Cunningham is out (worth about 4.9 points)"
+  },
+  {
+   "t": "2026-12-11T22:34:30+00:00",
+   "kind": "gap",
+   "text": "GS @ CLE: model rates Warriors 3.2 points higher than the market"
+  },
+  {
+   "t": "2026-12-11T19:53:52+00:00",
+   "kind": "gap",
+   "text": "ATL @ POR: model rates Hawks 3.0 points higher than the market"
+  },
+  {
+   "t": "2026-12-11T19:36:38+00:00",
+   "kind": "gap",
+   "text": "DEN @ UTAH: model rates Jazz 4.1 points higher than the market"
+  },
+  {
+   "t": "2026-12-11T18:40:34+00:00",
+   "kind": "gap",
+   "text": "MIL @ MEM: model rates Bucks 6.1 points higher than the market"
+  }
+ ],
+ "games": [
+  {
+   "id": "401910090",
+   "start": "2026-12-12T22:00Z",
+   "state": "pre",
+   "home": {
+    "abbr": "MEM",
+    "name": "Grizzlies",
+    "full": "Memphis Grizzlies",
+    "record": "16-9",
+    "home_rec": "5-6",
+    "road_rec": "11-3"
+   },
+   "away": {
+    "abbr": "MIL",
+    "name": "Bucks",
+    "full": "Milwaukee Bucks",
+    "record": "5-20",
+    "home_rec": "4-10",
+    "road_rec": "1-10"
+   },
+   "model": {
+    "spread": -4.3,
+    "p_home": 0.634,
+    "parts": {
+     "rating": 9.08,
+     "home_court": 1.44,
+     "rest": 0.63,
+     "injuries": -6.88
+    },
+    "base_margin": 11.15,
+    "inj_raw": -5.73,
+    "inj_scale": 1.2,
+    "total_raw": 223.6,
+    "total": 223.8,
+    "strength": {
+     "home": {
+      "off": -0.8,
+      "def": -2.7,
+      "net": 1.9
+     },
+     "away": {
+      "off": -0.2,
+      "def": 5.2,
+      "net": -5.4
+     }
+    }
+   },
+   "books": {
+    "DraftKings": -8.5,
+    "FanDuel": -9.5,
+    "BetOnline.ag": -9.0,
+    "LowVig.ag": -9.0,
+    "BetRivers": -9.5,
+    "Bovada": -9.0,
+    "BetMGM": -8.5,
+    "MyBookie.ag": -9.0,
+    "BetUS": -9.0
+   },
+   "markets": {
+    "Kalshi": -8.2
+   },
+   "probs": {
+    "DraftKings": 0.752,
+    "Kalshi": 0.761,
+    "ESPN BPI": 0.828
+   },
+   "total": 226.5,
+   "h2h": [
+    "Bucks 131\u2013115 over Grizzlies (Apr 5, 2026)",
+    "Grizzlies 125\u2013104 over Bucks (Dec 26, 2025)"
+   ],
+   "links": {},
+   "context": {
+    "spots": {
+     "home": [
+      "3 days off before this game"
+     ],
+     "away": []
+    },
+    "key_out": {
+     "home": [
+      {
+       "name": "Ty Jerome",
+       "level": "Out",
+       "points": 3.5,
+       "ppg": 21.9,
+       "mpg": 29.2
+      },
+      {
+       "name": "Cameron Boozer",
+       "level": "Out",
+       "points": 3.0,
+       "ppg": 16.6,
+       "mpg": 30.9
+      }
+     ],
+     "away": [
+      {
+       "name": "Kyle Kuzma",
+       "level": "Out",
+       "points": 0.9,
+       "ppg": 12.7,
+       "mpg": 27.4
+      }
+     ]
+    },
+    "ats": [
+     {
+      "team": "MIL",
+      "ats": null
+     },
+     {
+      "team": "MEM",
+      "ats": null
+     }
+    ],
+    "series": "Series starts 12/12"
+   },
+   "rest": {
+    "home": 4,
+    "away": 2
+   },
+   "injuries": {
+    "home": [
+     "Ty Jerome: out (hamstring)",
+     "Cameron Boozer: out (ankle)",
+     "GG Jackson: out (foot)",
+     "Richie Saunders: out (knee)"
+    ],
+    "away": [
+     "Kyle Kuzma: out (groin)",
+     "Myles Turner: out (knee)",
+     "Gary Trent Jr.: questionable (groin)"
+    ]
+   },
+   "edges": {
+    "home": {
+     "adv": [
+      "Playing at home",
+      "3 days off before this game",
+      "Stronger team on season margin (+3.6 vs -5.7)"
+     ],
+     "dis": [
+      "Short-handed: Ty Jerome, Cameron Boozer, GG Jackson, Richie Saunders"
+     ]
+    },
+    "away": {
+     "adv": [],
+     "dis": [
+      "Playing on the road",
+      "Weaker team on season margin (-5.7 vs +3.6)",
+      "Averaging -4.2 points margin over last 10",
+      "Struggles on the road (1-10)"
+     ]
+    }
+   },
+   "best": {
+    "spread": -5.0,
+    "weight": 0.15
+   }
+  },
+  {
+   "id": "401910091",
+   "start": "2026-12-13T00:00Z",
+   "state": "pre",
+   "home": {
+    "abbr": "WSH",
+    "name": "Wizards",
+    "full": "Washington Wizards",
+    "record": "9-15",
+    "home_rec": "4-7",
+    "road_rec": "5-8"
+   },
+   "away": {
+    "abbr": "CHA",
+    "name": "Hornets",
+    "full": "Charlotte Hornets",
+    "record": "5-17",
+    "home_rec": "4-8",
+    "road_rec": "1-9"
+   },
+   "model": {
+    "spread": 0.8,
+    "p_home": 0.473,
+    "parts": {
+     "rating": -1.89,
+     "home_court": 1.44,
+     "rest": 0.2,
+     "injuries": -0.6
+    },
+    "base_margin": -0.25,
+    "inj_raw": -0.5,
+    "inj_scale": 1.2,
+    "total_raw": 221.9,
+    "total": 222.1,
+    "strength": {
+     "home": {
+      "off": -1.1,
+      "def": 4.2,
+      "net": -5.2
+     },
+     "away": {
+      "off": -4.0,
+      "def": -0.8,
+      "net": -3.2
+     }
+    }
+   },
+   "books": {
+    "DraftKings": -1.5,
+    "FanDuel": 1.5,
+    "BetRivers": 0.5,
+    "LowVig.ag": -1.0,
+    "BetOnline.ag": -1.0,
+    "Bovada": -1.0,
+    "BetMGM": -0.5,
+    "MyBookie.ag": -1.0,
+    "BetUS": -1.0
+   },
+   "markets": {
+    "Kalshi": -1.2
+   },
+   "probs": {
+    "DraftKings": 0.518,
+    "Kalshi": 0.505,
+    "ESPN BPI": 0.58
+   },
+   "total": 218.5,
+   "h2h": [
+    "Hornets 115\u2013103 over Wizards (Nov 30, 2026)",
+    "Wizards 95\u201379 over Hornets (Oct 30, 2026)",
+    "Hornets 110\u2013103 over Wizards (Oct 26, 2026)"
+   ],
+   "links": {},
+   "context": {
+    "spots": {
+     "home": [],
+     "away": []
+    },
+    "key_out": {
+     "home": [],
+     "away": []
+    },
+    "ats": [
+     {
+      "team": "CHA",
+      "ats": null
+     },
+     {
+      "team": "WSH",
+      "ats": null
+     }
+    ],
+    "series": "CHA leads series 2-1"
+   },
+   "rest": {
+    "home": 2,
+    "away": 2
+   },
+   "injuries": {
+    "home": [
+     "Tristan Vukcevic: out (hip)",
+     "Justin Champagnie: out (foot)",
+     "Jamir Watkins: out (knee)"
+    ],
+    "away": [
+     "Kon Knueppel: out (hamstring)"
+    ]
+   },
+   "edges": {
+    "home": {
+     "adv": [
+      "Playing at home"
+     ],
+     "dis": [
+      "Averaging -4.0 points margin over last 10"
+     ]
+    },
+    "away": {
+     "adv": [],
+     "dis": [
+      "Playing on the road",
+      "Averaging -4.7 points margin over last 10",
+      "Struggles on the road (1-9)"
+     ]
+    }
+   },
+   "best": {
+    "spread": 0.6,
+    "weight": 0.15
+   }
+  },
+  {
+   "id": "401910092",
+   "start": "2026-12-13T00:30Z",
+   "state": "pre",
+   "home": {
+    "abbr": "PHI",
+    "name": "76ers",
+    "full": "Philadelphia 76ers",
+    "record": "18-7",
+    "home_rec": "10-4",
+    "road_rec": "8-3"
+   },
+   "away": {
+    "abbr": "ORL",
+    "name": "Magic",
+    "full": "Orlando Magic",
+    "record": "11-11",
+    "home_rec": "1-7",
+    "road_rec": "10-4"
+   },
+   "model": {
+    "spread": -1.4,
+    "p_home": 0.544,
+    "parts": {
+     "rating": 0.87,
+     "home_court": 1.44,
+     "rest": 0.51,
+     "injuries": -1.44
+    },
+    "base_margin": 2.82,
+    "inj_raw": -1.2,
+    "inj_scale": 1.2,
+    "total_raw": 215.9,
+    "total": 216.1,
+    "strength": {
+     "home": {
+      "off": -0.6,
+      "def": -0.4,
+      "net": -0.2
+     },
+     "away": {
+      "off": -2.8,
+      "def": -3.0,
+      "net": 0.2
+     }
+    }
+   },
+   "books": {
+    "DraftKings": -3.5,
+    "FanDuel": -3.5,
+    "BetRivers": -3.5,
+    "Bovada": -3.5,
+    "BetOnline.ag": -3.5,
+    "LowVig.ag": -3.5,
+    "BetMGM": -3.5,
+    "MyBookie.ag": -3.0,
+    "BetUS": -3.5
+   },
+   "markets": {
+    "Kalshi": -3.1
+   },
+   "probs": {
+    "DraftKings": 0.573,
+    "Kalshi": 0.582,
+    "ESPN BPI": 0.64
+   },
+   "total": 213.5,
+   "h2h": [
+    "76ers 121\u2013116 over Magic (Nov 18, 2026)",
+    "76ers 103\u201391 over Magic (Jan 9, 2026)",
+    "Magic 144\u2013103 over 76ers (Nov 25, 2025)"
+   ],
+   "links": {},
+   "context": {
+    "spots": {
+     "home": [],
+     "away": [
+      "Traveled about 860 miles since the last game"
+     ]
+    },
+    "key_out": {
+     "home": [
+      {
+       "name": "Jaylen Brown",
+       "level": "Out",
+       "points": 3.0,
+       "ppg": 21.4,
+       "mpg": 33.2
+      }
+     ],
+     "away": []
+    },
+    "ats": [
+     {
+      "team": "ORL",
+      "ats": null
+     },
+     {
+      "team": "PHI",
+      "ats": null
+     }
+    ],
+    "series": "PHI leads series 1-0"
+   },
+   "rest": {
+    "home": 2,
+    "away": 2
+   },
+   "injuries": {
+    "home": [
+     "Dean Wade: out (hamstring)",
+     "Jaylen Brown: out (hamstring)",
+     "Ariel Hukporti: out (achilles)"
+    ],
+    "away": [
+     "Izaiyah Nelson: out (ankle)",
+     "Noah Penda: out (hamstring)",
+     "Jonathan Isaac: out (knee)",
+     "Paolo Banchero: out (ankle)",
+     "Alex Morales: questionable (thumb)"
+    ]
+   },
+   "edges": {
+    "home": {
+     "adv": [
+      "Playing at home",
+      "Strong at home (10-4)"
+     ],
+     "dis": [
+      "Short-handed: Dean Wade, Jaylen Brown, Ariel Hukporti"
+     ]
+    },
+    "away": {
+     "adv": [],
+     "dis": [
+      "Playing on the road",
+      "Short-handed: Izaiyah Nelson, Noah Penda, Jonathan Isaac, Paolo Banchero"
+     ]
+    }
+   },
+   "best": {
+    "spread": -1.7,
+    "weight": 0.15
+   }
+  },
+  {
+   "id": "401910093",
+   "start": "2026-12-13T01:00Z",
+   "state": "pre",
+   "home": {
+    "abbr": "CLE",
+    "name": "Cavaliers",
+    "full": "Cleveland Cavaliers",
+    "record": "10-14",
+    "home_rec": "7-6",
+    "road_rec": "3-8"
+   },
+   "away": {
+    "abbr": "GS",
+    "name": "Warriors",
+    "full": "Golden State Warriors",
+    "record": "13-10",
+    "home_rec": "10-2",
+    "road_rec": "3-8"
+   },
+   "model": {
+    "spread": -0.5,
+    "p_home": 0.515,
+    "parts": {
+     "rating": -2.47,
+     "home_court": 1.44,
+     "rest": 0.64,
+     "injuries": 0.86
+    },
+    "base_margin": -0.39,
+    "inj_raw": 0.72,
+    "inj_scale": 1.2,
+    "total_raw": 227.8,
+    "total": 228.0,
+    "strength": {
+     "home": {
+      "off": 0.6,
+      "def": 4.4,
+      "net": -3.8
+     },
+     "away": {
+      "off": -0.2,
+      "def": -0.1,
+      "net": -0.1
+     }
+    }
+   },
+   "books": {
+    "DraftKings": -3.5,
+    "FanDuel": -2.5,
+    "BetRivers": -2.5,
+    "Bovada": -3.0,
+    "BetMGM": -3.5,
+    "MyBookie.ag": -3.0,
+    "BetOnline.ag": -3.0,
+    "LowVig.ag": -3.0,
+    "BetUS": -3.0
+   },
+   "markets": {
+    "Kalshi": -2.9
+   },
+   "probs": {
+    "DraftKings": 0.563,
+    "Kalshi": 0.565,
+    "ESPN BPI": 0.585
+   },
+   "total": 232.5,
+   "h2h": [
+    "Cavaliers 118\u2013111 over Warriors (Apr 2, 2026)",
+    "Warriors 99\u201394 over Cavaliers (Dec 6, 2025)"
+   ],
+   "links": {},
+   "context": {
+    "spots": {
+     "home": [
+      "Traveled about 1,090 miles since the last game"
+     ],
+     "away": [
+      "Traveled about 2,160 miles since the last game"
+     ]
+    },
+    "key_out": {
+     "home": [
+      {
+       "name": "Norchad Omier",
+       "level": "Out",
+       "points": 0.7,
+       "ppg": 3.9,
+       "mpg": 12.9
+      }
+     ],
+     "away": [
+      {
+       "name": "Charles Bassey",
+       "level": "Questionable",
+       "points": 0.6,
+       "ppg": 9.7,
+       "mpg": 17.2
+      }
+     ]
+    },
+    "ats": [
+     {
+      "team": "GS",
+      "ats": null
+     },
+     {
+      "team": "CLE",
+      "ats": null
+     }
+    ],
+    "series": "Series starts 12/12"
+   },
+   "rest": {
+    "home": 2,
+    "away": 2
+   },
+   "injuries": {
+    "home": [
+     "Norchad Omier: out (foot)",
+     "Nae'Qwan Tomlin: out (back)",
+     "Craig Porter Jr.: questionable (illness)",
+     "Meleek Thomas: questionable (illness)"
+    ],
+    "away": [
+     "Moses Moody: out (knee)",
+     "Jimmy Butler III: out (knee)",
+     "Kristaps Porzingis: out (illness)",
+     "De'Anthony Melton: questionable (back)",
+     "Charles Bassey: questionable (quadriceps)",
+     "Draymond Green: questionable (neck)"
+    ]
+   },
+   "edges": {
+    "home": {
+     "adv": [
+      "Playing at home"
+     ],
+     "dis": [
+      "Weaker team on season margin (-2.5 vs -0.4)",
+      "Averaging -8.9 points margin over last 10",
+      "Short-handed: Norchad Omier, Nae'Qwan Tomlin"
+     ]
+    },
+    "away": {
+     "adv": [
+      "Stronger team on season margin (-0.4 vs -2.5)"
+     ],
+     "dis": [
+      "Playing on the road",
+      "Averaging -4.9 points margin over last 10",
+      "Short-handed: Moses Moody, Jimmy Butler III, Kristaps Porzingis",
+      "Struggles on the road (3-8)"
+     ]
+    }
+   },
+   "best": {
+    "spread": -0.9,
+    "weight": 0.15
+   }
+  },
+  {
+   "id": "401910094",
+   "start": "2026-12-13T01:30Z",
+   "state": "pre",
+   "home": {
+    "abbr": "MIA",
+    "name": "Heat",
+    "full": "Miami Heat",
+    "record": "15-8",
+    "home_rec": "9-3",
+    "road_rec": "6-5"
+   },
+   "away": {
+    "abbr": "NY",
+    "name": "Knicks",
+    "full": "New York Knicks",
+    "record": "13-11",
+    "home_rec": "7-6",
+    "road_rec": "6-5"
+   },
+   "model": {
+    "spread": -1.9,
+    "p_home": 0.561,
+    "parts": {
+     "rating": 0.07,
+     "home_court": 1.44,
+     "rest": 0.39,
+     "injuries": 0.02
+    },
+    "base_margin": 1.9,
+    "inj_raw": 0.02,
+    "inj_scale": 1.2,
+    "total_raw": 226.2,
+    "total": 226.4,
+    "strength": {
+     "home": {
+      "off": 5.5,
+      "def": 2.5,
+      "net": 3.0
+     },
+     "away": {
+      "off": -2.1,
+      "def": -3.5,
+      "net": 1.4
+     }
+    }
+   },
+   "books": {
+    "DraftKings": -2.5,
+    "FanDuel": -2.5,
+    "LowVig.ag": -2.5,
+    "BetOnline.ag": -2.5,
+    "BetRivers": -2.5,
+    "Bovada": -2.5,
+    "BetMGM": -2.5,
+    "MyBookie.ag": -2.5,
+    "BetUS": -2.5
+   },
+   "markets": {
+    "Kalshi": -2.3
+   },
+   "probs": {
+    "DraftKings": 0.543,
+    "Kalshi": 0.545,
+    "ESPN BPI": 0.482
+   },
+   "total": 224.5,
+   "h2h": [
+    "Heat 108\u2013105 over Knicks (Nov 27, 2026)",
+    "Knicks 132\u2013125 over Heat (Dec 21, 2025)",
+    "Heat 115\u2013113 over Knicks (Nov 17, 2025)"
+   ],
+   "links": {},
+   "context": {
+    "spots": {
+     "home": [],
+     "away": [
+      "Traveled about 650 miles since the last game"
+     ]
+    },
+    "key_out": {
+     "home": [
+      {
+       "name": "Pelle Larsson",
+       "level": "Doubtful",
+       "points": 0.6,
+       "ppg": 10.9,
+       "mpg": 27.8
+      }
+     ],
+     "away": [
+      {
+       "name": "OG Anunoby",
+       "level": "Questionable",
+       "points": 0.5,
+       "ppg": 16.2,
+       "mpg": 34.1
+      }
+     ]
+    },
+    "ats": [
+     {
+      "team": "NY",
+      "ats": null
+     },
+     {
+      "team": "MIA",
+      "ats": null
+     }
+    ],
+    "series": "MIA leads series 1-0"
+   },
+   "rest": {
+    "home": 2,
+    "away": 2
+   },
+   "injuries": {
+    "home": [
+     "Pelle Larsson: doubtful (ankle)"
+    ],
+    "away": [
+     "Miles McBride: out (groin)",
+     "Jordan Clarkson: out (foot)",
+     "OG Anunoby: questionable (hamstring)"
+    ]
+   },
+   "edges": {
+    "home": {
+     "adv": [
+      "Playing at home",
+      "Averaging +6.7 points margin over last 10",
+      "Strong at home (9-3)"
+     ],
+     "dis": []
+    },
+    "away": {
+     "adv": [],
+     "dis": [
+      "Playing on the road"
+     ]
+    }
+   },
+   "best": {
+    "spread": -2.0,
+    "weight": 0.15
+   }
+  },
+  {
+   "id": "401910095",
+   "start": "2026-12-13T02:00Z",
+   "state": "pre",
+   "home": {
+    "abbr": "PHX",
+    "name": "Suns",
+    "full": "Phoenix Suns",
+    "record": "10-13",
+    "home_rec": "6-7",
+    "road_rec": "4-6"
+   },
+   "away": {
+    "abbr": "MIN",
+    "name": "Timberwolves",
+    "full": "Minnesota Timberwolves",
+    "record": "18-7",
+    "home_rec": "10-4",
+    "road_rec": "8-3"
+   },
+   "model": {
+    "spread": 1.7,
+    "p_home": 0.446,
+    "parts": {
+     "rating": -6.89,
+     "home_court": 1.44,
+     "rest": 0.38,
+     "injuries": 3.38
+    },
+    "base_margin": -5.07,
+    "inj_raw": 2.82,
+    "inj_scale": 1.2,
+    "total_raw": 219.8,
+    "total": 220.0,
+    "strength": {
+     "home": {
+      "off": -1.5,
+      "def": -0.0,
+      "net": -1.5
+     },
+     "away": {
+      "off": 1.2,
+      "def": -2.9,
+      "net": 4.1
+     }
+    }
+   },
+   "books": {
+    "DraftKings": 1.5,
+    "FanDuel": 2.5,
+    "BetRivers": 1.5,
+    "Bovada": 1.5,
+    "BetOnline.ag": 1.5,
+    "LowVig.ag": 1.5,
+    "BetMGM": 1.5,
+    "MyBookie.ag": 2.0,
+    "BetUS": 1.5
+   },
+   "markets": {
+    "Kalshi": 1.8
+   },
+   "probs": {
+    "DraftKings": 0.459,
+    "Kalshi": 0.46,
+    "ESPN BPI": 0.423
+   },
+   "total": 216.5,
+   "h2h": [
+    "Timberwolves 116\u2013104 over Suns (Mar 17, 2026)",
+    "Suns 108\u2013105 over Timberwolves (Dec 8, 2025)",
+    "Suns 114\u2013113 over Timberwolves (Nov 21, 2025)"
+   ],
+   "links": {},
+   "context": {
+    "spots": {
+     "home": [],
+     "away": [
+      "Traveled about 630 miles since the last game"
+     ]
+    },
+    "key_out": {
+     "home": [],
+     "away": [
+      {
+       "name": "LaMelo Ball",
+       "level": "Out",
+       "points": 2.2,
+       "ppg": 17.3,
+       "mpg": 28.4
+      }
+     ]
+    },
+    "ats": [
+     {
+      "team": "MIN",
+      "ats": null
+     },
+     {
+      "team": "PHX",
+      "ats": null
+     }
+    ],
+    "series": "Regular Season Series"
+   },
+   "rest": {
+    "home": 2,
+    "away": 2
+   },
+   "injuries": {
+    "home": [
+     "Mark Williams: out (shoulder)",
+     "Luke Kennard: doubtful (back)"
+    ],
+    "away": [
+     "Jaylen Clark: out (hamstring)",
+     "LaMelo Ball: out (ankle)",
+     "Donte DiVincenzo: out (achilles)",
+     "Anthony Edwards: out (knee)",
+     "Joan Beringer: questionable (knee)"
+    ]
+   },
+   "edges": {
+    "home": {
+     "adv": [
+      "Playing at home"
+     ],
+     "dis": [
+      "Weaker team on season margin (-1.4 vs +5.5)"
+     ]
+    },
+    "away": {
+     "adv": [
+      "Stronger team on season margin (+5.5 vs -1.4)",
+      "Averaging +6.1 points margin over last 10"
+     ],
+     "dis": [
+      "Playing on the road",
+      "Short-handed: Jaylen Clark, LaMelo Ball, Donte DiVincenzo, Anthony Edwards"
+     ]
+    }
+   },
+   "best": {
+    "spread": 1.7,
+    "weight": 0.15
+   }
+  },
+  {
+   "id": "401910096",
+   "start": "2026-12-13T02:30Z",
+   "state": "pre",
+   "home": {
+    "abbr": "UTAH",
+    "name": "Jazz",
+    "full": "Utah Jazz",
+    "record": "7-18",
+    "home_rec": "3-10",
+    "road_rec": "4-8"
+   },
+   "away": {
+    "abbr": "DEN",
+    "name": "Nuggets",
+    "full": "Denver Nuggets",
+    "record": "12-10",
+    "home_rec": "5-4",
+    "road_rec": "6-6"
+   },
+   "model": {
+    "spread": 3.3,
+    "p_home": 0.396,
+    "parts": {
+     "rating": -3.26,
+     "home_court": 1.44,
+     "rest": 0.01,
+     "injuries": -1.5
+    },
+    "base_margin": -1.81,
+    "inj_raw": -1.25,
+    "inj_scale": 1.2,
+    "total_raw": 232.2,
+    "total": 232.4,
+    "strength": {
+     "home": {
+      "off": 0.2,
+      "def": 2.4,
+      "net": -2.1
+     },
+     "away": {
+      "off": 2.5,
+      "def": 3.5,
+      "net": -1.0
+     }
+    }
+   },
+   "books": {
+    "DraftKings": 5.5,
+    "FanDuel": 5.5,
+    "BetRivers": 6.5,
+    "Bovada": 5.5,
+    "LowVig.ag": 5.5,
+    "BetOnline.ag": 5.5,
+    "MyBookie.ag": 5.5,
+    "BetUS": 5.5
+   },
+   "markets": {
+    "Kalshi": 5.5
+   },
+   "probs": {
+    "DraftKings": 0.343,
+    "Kalshi": 0.335,
+    "ESPN BPI": 0.444
+   },
+   "total": 235.5,
+   "h2h": [
+    "Nuggets 120\u2013107 over Jazz (Nov 27, 2026)",
+    "Nuggets 130\u2013117 over Jazz (Apr 1, 2026)",
+    "Nuggets 135\u2013129 over Jazz (Mar 27, 2026)"
+   ],
+   "links": {},
+   "context": {
+    "spots": {
+     "home": [],
+     "away": []
+    },
+    "key_out": {
+     "home": [
+      {
+       "name": "Jusuf Nurkic",
+       "level": "Questionable",
+       "points": 0.8,
+       "ppg": 7.2,
+       "mpg": 20.5
+      }
+     ],
+     "away": []
+    },
+    "ats": [
+     {
+      "team": "DEN",
+      "ats": null
+     },
+     {
+      "team": "UTAH",
+      "ats": null
+     }
+    ],
+    "series": "DEN leads series 1-0"
+   },
+   "rest": {
+    "home": 2,
+    "away": 2
+   },
+   "injuries": {
+    "home": [
+     "Svi Mykhailiuk: out (calf)",
+     "Jaren Jackson Jr.: out (knee)",
+     "Josh Green: out (ankle)",
+     "Jusuf Nurkic: questionable (illness)"
+    ],
+    "away": [
+     "Spencer Jones: out (thumb)"
+    ]
+   },
+   "edges": {
+    "home": {
+     "adv": [
+      "Playing at home"
+     ],
+     "dis": []
+    },
+    "away": {
+     "adv": [],
+     "dis": [
+      "Playing on the road",
+      "Averaging -4.1 points margin over last 10"
+     ]
+    }
+   },
+   "best": {
+    "spread": 3.6,
+    "weight": 0.15
+   }
+  },
+  {
+   "id": "401910097",
+   "start": "2026-12-13T03:00Z",
+   "state": "pre",
+   "home": {
+    "abbr": "POR",
+    "name": "Trail Blazers",
+    "full": "Portland Trail Blazers",
+    "record": "15-9",
+    "home_rec": "7-4",
+    "road_rec": "8-5"
+   },
+   "away": {
+    "abbr": "ATL",
+    "name": "Hawks",
+    "full": "Atlanta Hawks",
+    "record": "14-9",
+    "home_rec": "6-5",
+    "road_rec": "8-4"
+   },
+   "model": {
+    "spread": 2.9,
+    "p_home": 0.409,
+    "parts": {
+     "rating": 0.2,
+     "home_court": 1.44,
+     "rest": 0.02,
+     "injuries": -4.55
+    },
+    "base_margin": 1.66,
+    "inj_raw": -3.79,
+    "inj_scale": 1.2,
+    "total_raw": 219.9,
+    "total": 220.1,
+    "strength": {
+     "home": {
+      "off": -0.6,
+      "def": -1.3,
+      "net": 0.7
+     },
+     "away": {
+      "off": 0.9,
+      "def": -1.3,
+      "net": 2.2
+     }
+    }
+   },
+   "books": {
+    "DraftKings": -1.5,
+    "FanDuel": -1.5,
+    "Bovada": -1.5,
+    "BetRivers": -1.5,
+    "BetOnline.ag": -1.5,
+    "LowVig.ag": -1.5,
+    "BetMGM": -1.5,
+    "BetUS": -1.5,
+    "MyBookie.ag": -1.5
+   },
+   "markets": {
+    "Kalshi": -1.5
+   },
+   "probs": {
+    "DraftKings": 0.518,
+    "Kalshi": 0.52,
+    "ESPN BPI": 0.526
+   },
+   "total": 228.5,
+   "h2h": [
+    "Hawks 135\u2013101 over Trail Blazers (Mar 1, 2026)",
+    "Trail Blazers 117\u2013101 over Hawks (Jan 15, 2026)"
+   ],
+   "links": {},
+   "context": {
+    "spots": {
+     "home": [
+      "Traveled about 1,630 miles since the last game"
+     ],
+     "away": [
+      "3 days off before this game",
+      "Traveled about 2,170 miles since the last game"
+     ]
+    },
+    "key_out": {
+     "home": [
+      {
+       "name": "Damian Lillard",
+       "level": "Out",
+       "points": 3.1,
+       "ppg": 20.9,
+       "mpg": 29.9
+      },
+      {
+       "name": "Jrue Holiday",
+       "level": "Out",
+       "points": 2.0,
+       "ppg": 13.8,
+       "mpg": 28.0
+      }
+     ],
+     "away": [
+      {
+       "name": "CJ McCollum",
+       "level": "Out",
+       "points": 0.8,
+       "ppg": 14.5,
+       "mpg": 26.4
+      }
+     ]
+    },
+    "ats": [
+     {
+      "team": "ATL",
+      "ats": null
+     },
+     {
+      "team": "POR",
+      "ats": null
+     }
+    ],
+    "series": "Series starts 12/12"
+   },
+   "rest": {
+    "home": 2,
+    "away": 4
+   },
+   "injuries": {
+    "home": [
+     "Jrue Holiday: out (shoulder)",
+     "Damian Lillard: out (calf)",
+     "Vit Krejci: out (ankle)",
+     "Shaedon Sharpe: out (knee)"
+    ],
+    "away": [
+     "Mouhamed Gueye: out (foot)",
+     "Luguentz Dort: out (shoulder)",
+     "Asa Newell: out (toe)",
+     "CJ McCollum: out (calf)",
+     "Henri Veesaar: out (knee)"
+    ]
+   },
+   "edges": {
+    "home": {
+     "adv": [
+      "Playing at home"
+     ],
+     "dis": [
+      "Short-handed: Jrue Holiday, Damian Lillard, Vit Krejci, Shaedon Sharpe"
+     ]
+    },
+    "away": {
+     "adv": [
+      "3 days off before this game",
+      "Averaging +4.3 points margin over last 10"
+     ],
+     "dis": [
+      "Playing on the road",
+      "Short-handed: Mouhamed Gueye, Luguentz Dort, Asa Newell, CJ McCollum, Henri Veesaar"
+     ]
+    }
+   },
+   "best": {
+    "spread": 2.2,
+    "weight": 0.15
+   }
+  },
+  {
+   "id": "401910098",
+   "start": "2026-12-13T20:00Z",
+   "state": "pre",
+   "home": {
+    "abbr": "BKN",
+    "name": "Nets",
+    "full": "Brooklyn Nets",
+    "record": "8-15",
+    "home_rec": "2-7",
+    "road_rec": "6-8"
+   },
+   "away": {
+    "abbr": "BOS",
+    "name": "Celtics",
+    "full": "Boston Celtics",
+    "record": "16-8",
+    "home_rec": "7-2",
+    "road_rec": "9-6"
+   },
+   "model": {
+    "spread": 14.7,
+    "p_home": 0.119,
+    "parts": {
+     "rating": -13.09,
+     "home_court": 1.44,
+     "rest": 0.41,
+     "injuries": -3.48
+    },
+    "base_margin": -11.24,
+    "inj_raw": -2.9,
+    "inj_scale": 1.2,
+    "total_raw": 213.1,
+    "total": 213.3,
+    "strength": {
+     "home": {
+      "off": -1.7,
+      "def": 2.3,
+      "net": -4.0
+     },
+     "away": {
+      "off": -1.7,
+      "def": -9.0,
+      "net": 7.3
+     }
+    }
+   },
+   "books": {},
+   "markets": {},
+   "probs": {
+    "Kalshi": 0.255,
+    "ESPN BPI": 0.181
+   },
+   "total": null,
+   "h2h": [
+    "Celtics 125\u2013124 over Nets (Oct 27, 2026)",
+    "Celtics 148\u2013111 over Nets (Feb 27, 2026)",
+    "Celtics 130\u2013126 over Nets (Jan 23, 2026)"
+   ],
+   "links": {},
+   "context": {
+    "spots": {
+     "home": [
+      "2 days off before this game"
+     ],
+     "away": []
+    },
+    "key_out": {
+     "home": [
+      {
+       "name": "Nolan Traore",
+       "level": "Out",
+       "points": 1.5,
+       "ppg": 12.9,
+       "mpg": 22.3
+      },
+      {
+       "name": "Moritz Wagner",
+       "level": "Out",
+       "points": 1.4,
+       "ppg": 9.5,
+       "mpg": 17.1
+      }
+     ],
+     "away": []
+    },
+    "ats": [
+     {
+      "team": "BOS",
+      "ats": null
+     },
+     {
+      "team": "BKN",
+      "ats": null
+     }
+    ],
+    "series": "BOS leads series 1-0"
+   },
+   "rest": {
+    "home": 3,
+    "away": 2
+   },
+   "injuries": {
+    "home": [
+     "Moritz Wagner: out (knee)",
+     "Nolan Traore: out (hamstring)",
+     "Grant Nelson: day-to-day (ankle)"
+    ],
+    "away": []
+   },
+   "edges": {
+    "home": {
+     "adv": [
+      "Playing at home",
+      "2 days off before this game"
+     ],
+     "dis": [
+      "Weaker team on season margin (-3.4 vs +5.3)",
+      "Averaging -4.1 points margin over last 10",
+      "Short-handed: Moritz Wagner, Nolan Traore"
+     ]
+    },
+    "away": {
+     "adv": [
+      "Stronger team on season margin (+5.3 vs -3.4)",
+      "Averaging +5.9 points margin over last 10",
+      "Healthier than the opponent"
+     ],
+     "dis": [
+      "Playing on the road"
+     ]
+    }
+   }
+  },
+  {
+   "id": "401910099",
+   "start": "2026-12-13T20:30Z",
+   "state": "pre",
+   "home": {
+    "abbr": "OKC",
+    "name": "Thunder",
+    "full": "Oklahoma City Thunder",
+    "record": "12-12",
+    "home_rec": "6-4",
+    "road_rec": "6-8"
+   },
+   "away": {
+    "abbr": "TOR",
+    "name": "Raptors",
+    "full": "Toronto Raptors",
+    "record": "10-13",
+    "home_rec": "5-7",
+    "road_rec": "5-6"
+   },
+   "model": {
+    "spread": -3.4,
+    "p_home": 0.607,
+    "parts": {
+     "rating": 1.89,
+     "home_court": 1.44,
+     "rest": -0.06,
+     "injuries": 0.12
+    },
+    "base_margin": 3.27,
+    "inj_raw": 0.1,
+    "inj_scale": 1.2,
+    "total_raw": 223.9,
+    "total": 224.1,
+    "strength": {
+     "home": {
+      "off": 1.1,
+      "def": -1.4,
+      "net": 2.5
+     },
+     "away": {
+      "off": 1.0,
+      "def": -0.3,
+      "net": 1.3
+     }
+    }
+   },
+   "books": {},
+   "markets": {},
+   "probs": {
+    "Kalshi": 0.632,
+    "ESPN BPI": 0.72
+   },
+   "total": null,
+   "h2h": [
+    "Thunder 116\u2013107 over Raptors (Feb 24, 2026)",
+    "Raptors 103\u2013101 over Thunder (Jan 25, 2026)"
+   ],
+   "links": {},
+   "context": {
+    "spots": {
+     "home": [
+      "2 days off before this game",
+      "Traveled about 840 miles since the last game"
+     ],
+     "away": [
+      "2 days off before this game",
+      "Traveled about 730 miles since the last game"
+     ]
+    },
+    "key_out": {
+     "home": [],
+     "away": [
+      {
+       "name": "Trayce Jackson-Davis",
+       "level": "Out",
+       "points": 0.8,
+       "ppg": 3.3,
+       "mpg": 8.7
+      }
+     ]
+    },
+    "ats": [
+     {
+      "team": "TOR",
+      "ats": null
+     },
+     {
+      "team": "OKC",
+      "ats": null
+     }
+    ],
+    "series": "Series starts 12/13"
+   },
+   "rest": {
+    "home": 3,
+    "away": 3
+   },
+   "injuries": {
+    "home": [
+     "Jaylin Williams: out (back)",
+     "Jalen Williams: out (leg)",
+     "Thomas Sorber: out (knee)",
+     "Cason Wallace: out (shoulder)",
+     "Chet Holmgren: out (knee)"
+    ],
+    "away": [
+     "Kawhi Leonard: out (knee)",
+     "Trayce Jackson-Davis: out (ankle)"
+    ]
+   },
+   "edges": {
+    "home": {
+     "adv": [
+      "Playing at home",
+      "2 days off before this game"
+     ],
+     "dis": []
+    },
+    "away": {
+     "adv": [
+      "2 days off before this game"
+     ],
+     "dis": [
+      "Playing on the road"
+     ]
+    }
+   }
+  },
+  {
+   "id": "401910100",
+   "start": "2026-12-13T22:00Z",
+   "state": "pre",
+   "home": {
+    "abbr": "IND",
+    "name": "Pacers",
+    "full": "Indiana Pacers",
+    "record": "9-15",
+    "home_rec": "4-6",
+    "road_rec": "5-8"
+   },
+   "away": {
+    "abbr": "DET",
+    "name": "Pistons",
+    "full": "Detroit Pistons",
+    "record": "15-8",
+    "home_rec": "6-5",
+    "road_rec": "9-3"
+   },
+   "model": {
+    "spread": 0.0,
+    "p_home": 0.499,
+    "parts": {
+     "rating": -7.64,
+     "home_court": 1.44,
+     "rest": 0.05,
+     "injuries": 6.11
+    },
+    "base_margin": -6.15,
+    "inj_raw": 5.09,
+    "inj_scale": 1.2,
+    "total_raw": 216.6,
+    "total": 216.8,
+    "strength": {
+     "home": {
+      "off": 0.0,
+      "def": 1.3,
+      "net": -1.2
+     },
+     "away": {
+      "off": -1.0,
+      "def": -5.7,
+      "net": 4.7
+     }
+    }
+   },
+   "books": {},
+   "markets": {},
+   "probs": {
+    "Kalshi": 0.522,
+    "ESPN BPI": 0.547
+   },
+   "total": null,
+   "h2h": [
+    "Pistons 133\u2013121 over Pacers (Apr 12, 2026)",
+    "Pistons 121\u201378 over Pacers (Jan 17, 2026)",
+    "Pistons 122\u2013117 over Pacers (Nov 24, 2025)"
+   ],
+   "links": {},
+   "context": {
+    "spots": {
+     "home": [
+      "2 days off before this game"
+     ],
+     "away": [
+      "2 days off before this game"
+     ]
+    },
+    "key_out": {
+     "home": [
+      {
+       "name": "Quenton Jackson",
+       "level": "Out",
+       "points": 1.2,
+       "ppg": 9.1,
+       "mpg": 21.0
+      }
+     ],
+     "away": [
+      {
+       "name": "Cade Cunningham",
+       "level": "Out",
+       "points": 4.9,
+       "ppg": 24.2,
+       "mpg": 34.8
+      },
+      {
+       "name": "Paul Reed",
+       "level": "Day-to-day",
+       "points": 0.6,
+       "ppg": 11.3,
+       "mpg": 25.2
+      }
+     ]
+    },
+    "ats": [
+     {
+      "team": "DET",
+      "ats": null
+     },
+     {
+      "team": "IND",
+      "ats": null
+     }
+    ],
+    "series": "Series starts 12/13"
+   },
+   "rest": {
+    "home": 3,
+    "away": 3
+   },
+   "injuries": {
+    "home": [
+     "Quenton Jackson: out (foot)",
+     "Ben Sheppard: out (knee)"
+    ],
+    "away": [
+     "Jalen Duren: out (ankle)",
+     "Cade Cunningham: out (knee)",
+     "Taurean Prince: out (knee)",
+     "Paul Reed: day-to-day (ankle)",
+     "Javonte Green: day-to-day (groin)"
+    ]
+   },
+   "edges": {
+    "home": {
+     "adv": [
+      "Playing at home",
+      "2 days off before this game"
+     ],
+     "dis": [
+      "Weaker team on season margin (-0.7 vs +3.5)"
+     ]
+    },
+    "away": {
+     "adv": [
+      "2 days off before this game",
+      "Stronger team on season margin (+3.5 vs -0.7)",
+      "Averaging +5.0 points margin over last 10"
+     ],
+     "dis": [
+      "Playing on the road",
+      "Short-handed: Jalen Duren, Cade Cunningham, Taurean Prince"
+     ]
+    }
+   }
+  },
+  {
+   "id": "401910101",
+   "start": "2026-12-13T23:00Z",
+   "state": "pre",
+   "home": {
+    "abbr": "CHI",
+    "name": "Bulls",
+    "full": "Chicago Bulls",
+    "record": "9-14",
+    "home_rec": "4-8",
+    "road_rec": "5-6"
+   },
+   "away": {
+    "abbr": "HOU",
+    "name": "Rockets",
+    "full": "Houston Rockets",
+    "record": "19-5",
+    "home_rec": "13-1",
+    "road_rec": "6-4"
+   },
+   "model": {
+    "spread": 12.3,
+    "p_home": 0.162,
+    "parts": {
+     "rating": -12.36,
+     "home_court": 1.44,
+     "rest": 0.45,
+     "injuries": -1.87
+    },
+    "base_margin": -10.47,
+    "inj_raw": -1.56,
+    "inj_scale": 1.2,
+    "total_raw": 230.5,
+    "total": 230.7,
+    "strength": {
+     "home": {
+      "off": 0.6,
+      "def": 4.6,
+      "net": -4.0
+     },
+     "away": {
+      "off": 4.3,
+      "def": -2.5,
+      "net": 6.8
+     }
+    }
+   },
+   "books": {},
+   "markets": {},
+   "probs": {
+    "Kalshi": 0.244,
+    "ESPN BPI": 0.22
+   },
+   "total": null,
+   "h2h": [
+    "Bulls 132\u2013124 over Rockets (Mar 23, 2026)",
+    "Rockets 119\u2013113 over Bulls (Jan 13, 2026)"
+   ],
+   "links": {},
+   "context": {
+    "spots": {
+     "home": [
+      "2 days off before this game",
+      "Traveled about 990 miles since the last game"
+     ],
+     "away": [
+      "2 days off before this game",
+      "Traveled about 1,750 miles since the last game"
+     ]
+    },
+    "key_out": {
+     "home": [
+      {
+       "name": "Caleb Wilson",
+       "level": "Out",
+       "points": 1.6,
+       "ppg": 18.9,
+       "mpg": 30.8
+      }
+     ],
+     "away": []
+    },
+    "ats": [
+     {
+      "team": "HOU",
+      "ats": null
+     },
+     {
+      "team": "CHI",
+      "ats": null
+     }
+    ],
+    "series": "Series starts 12/13"
+   },
+   "rest": {
+    "home": 3,
+    "away": 3
+   },
+   "injuries": {
+    "home": [
+     "Caleb Wilson: out (hand)"
+    ],
+    "away": []
+   },
+   "edges": {
+    "home": {
+     "adv": [
+      "Playing at home",
+      "2 days off before this game"
+     ],
+     "dis": [
+      "Weaker team on season margin (-3.0 vs +6.1)",
+      "Short-handed: Caleb Wilson"
+     ]
+    },
+    "away": {
+     "adv": [
+      "2 days off before this game",
+      "Stronger team on season margin (+6.1 vs -3.0)",
+      "Averaging +8.5 points margin over last 10",
+      "Healthier than the opponent"
+     ],
+     "dis": [
+      "Playing on the road"
+     ]
+    }
+   }
+  },
+  {
+   "id": "401910102",
+   "start": "2026-12-14T00:00Z",
+   "state": "pre",
+   "home": {
+    "abbr": "SA",
+    "name": "Spurs",
+    "full": "San Antonio Spurs",
+    "record": "20-5",
+    "home_rec": "10-3",
+    "road_rec": "10-2"
+   },
+   "away": {
+    "abbr": "LAC",
+    "name": "Clippers",
+    "full": "LA Clippers",
+    "record": "5-18",
+    "home_rec": "4-7",
+    "road_rec": "1-11"
+   },
+   "model": {
+    "spread": -9.6,
+    "p_home": 0.778,
+    "parts": {
+     "rating": 11.09,
+     "home_court": 1.44,
+     "rest": -0.63,
+     "injuries": -2.34
+    },
+    "base_margin": 11.9,
+    "inj_raw": -1.95,
+    "inj_scale": 1.2,
+    "total_raw": 220.3,
+    "total": 220.5,
+    "strength": {
+     "home": {
+      "off": 2.9,
+      "def": -4.5,
+      "net": 7.4
+     },
+     "away": {
+      "off": -1.9,
+      "def": 0.6,
+      "net": -2.5
+     }
+    }
+   },
+   "books": {},
+   "markets": {},
+   "probs": {
+    "Kalshi": 0.806,
+    "ESPN BPI": 0.885
+   },
+   "total": null,
+   "h2h": [
+    "Spurs 124\u2013112 over Clippers (Nov 19, 2026)",
+    "Spurs 118\u201399 over Clippers (Apr 2, 2026)",
+    "Spurs 119\u2013115 over Clippers (Mar 16, 2026)"
+   ],
+   "links": {},
+   "context": {
+    "spots": {
+     "home": [
+      "Traveled about 1,760 miles since the last game"
+     ],
+     "away": [
+      "2 days off before this game",
+      "Traveled about 1,210 miles since the last game"
+     ]
+    },
+    "key_out": {
+     "home": [
+      {
+       "name": "De'Aaron Fox",
+       "level": "Day-to-day",
+       "points": 0.6,
+       "ppg": 12.7,
+       "mpg": 29.6
+      },
+      {
+       "name": "Keldon Johnson",
+       "level": "Out",
+       "points": 0.5,
+       "ppg": 8.3,
+       "mpg": 23.3
+      }
+     ],
+     "away": []
+    },
+    "ats": [
+     {
+      "team": "LAC",
+      "ats": null
+     },
+     {
+      "team": "SA",
+      "ats": null
+     }
+    ],
+    "series": "SA leads series 1-0"
+   },
+   "rest": {
+    "home": 2,
+    "away": 3
+   },
+   "injuries": {
+    "home": [
+     "Luke Kornet: out (personal)",
+     "Tobias Harris: out (calf)",
+     "Keldon Johnson: out (hamstring)",
+     "Jayden Quaintance: out (knee)",
+     "De'Aaron Fox: day-to-day (hamstring)"
+    ],
+    "away": [
+     "Yanic Konan Niederhauser: out (toe)",
+     "Bradley Beal: out (knee)",
+     "Jordan Miller: out (shoulder)"
+    ]
+   },
+   "edges": {
+    "home": {
+     "adv": [
+      "Playing at home",
+      "Stronger team on season margin (+6.6 vs -3.9)",
+      "Averaging +7.7 points margin over last 10",
+      "Strong at home (10-3)"
+     ],
+     "dis": [
+      "Short-handed: Luke Kornet, Tobias Harris, Keldon Johnson, Jayden Quaintance"
+     ]
+    },
+    "away": {
+     "adv": [
+      "2 days off before this game"
+     ],
+     "dis": [
+      "Playing on the road",
+      "Weaker team on season margin (-3.9 vs +6.6)",
+      "Averaging -6.2 points margin over last 10",
+      "Struggles on the road (1-11)"
+     ]
+    }
+   }
+  },
+  {
+   "id": "401910103",
+   "start": "2026-12-14T02:00Z",
+   "state": "pre",
+   "home": {
+    "abbr": "SAC",
+    "name": "Kings",
+    "full": "Sacramento Kings",
+    "record": "3-20",
+    "home_rec": "2-12",
+    "road_rec": "1-8"
+   },
+   "away": {
+    "abbr": "NO",
+    "name": "Pelicans",
+    "full": "New Orleans Pelicans",
+    "record": "7-18",
+    "home_rec": "4-10",
+    "road_rec": "3-8"
+   },
+   "model": {
+    "spread": 3.1,
+    "p_home": 0.401,
+    "parts": {
+     "rating": -3.28,
+     "home_court": 1.44,
+     "rest": 1.5,
+     "injuries": -2.8
+    },
+    "base_margin": -0.34,
+    "inj_raw": -2.33,
+    "inj_scale": 1.2,
+    "total_raw": 229.2,
+    "total": 229.4,
+    "strength": {
+     "home": {
+      "off": -4.6,
+      "def": 3.3,
+      "net": -7.9
+     },
+     "away": {
+      "off": 1.1,
+      "def": 6.0,
+      "net": -4.9
+     }
+    }
+   },
+   "books": {},
+   "markets": {},
+   "probs": {
+    "Kalshi": 0.395,
+    "ESPN BPI": 0.406
+   },
+   "total": null,
+   "h2h": [
+    "Pelicans 113\u2013105 over Kings (Nov 30, 2026)",
+    "Pelicans 132\u2013120 over Kings (Oct 29, 2026)",
+    "Kings 117\u2013113 over Pelicans (Apr 3, 2026)"
+   ],
+   "links": {},
+   "context": {
+    "spots": {
+     "home": [
+      "2 days off before this game"
+     ],
+     "away": [
+      "2 days off before this game",
+      "Traveled about 2,500 miles since the last game"
+     ]
+    },
+    "key_out": {
+     "home": [
+      {
+       "name": "Zach LaVine",
+       "level": "Out",
+       "points": 2.2,
+       "ppg": 20.3,
+       "mpg": 33.0
+      }
+     ],
+     "away": []
+    },
+    "ats": [
+     {
+      "team": "NO",
+      "ats": null
+     },
+     {
+      "team": "SAC",
+      "ats": null
+     }
+    ],
+    "series": "NO leads series 2-0"
+   },
+   "rest": {
+    "home": 3,
+    "away": 3
+   },
+   "injuries": {
+    "home": [
+     "Zach LaVine: out (knee)",
+     "Ben Simmons: out (achilles)"
+    ],
+    "away": [
+     "Karlo Matkovic: out (achilles)",
+     "Bennedict Mathurin: out (foot)",
+     "Julian Reese: day-to-day (knee)"
+    ]
+   },
+   "edges": {
+    "home": {
+     "adv": [
+      "Playing at home",
+      "2 days off before this game"
+     ],
+     "dis": [
+      "Weaker team on season margin (-7.8 vs -4.1)",
+      "Averaging -10.8 points margin over last 10",
+      "Short-handed: Zach LaVine, Ben Simmons"
+     ]
+    },
+    "away": {
+     "adv": [
+      "2 days off before this game",
+      "Stronger team on season margin (-4.1 vs -7.8)",
+      "Healthier than the opponent"
+     ],
+     "dis": [
+      "Playing on the road",
+      "Averaging -5.2 points margin over last 10",
+      "Struggles on the road (3-8)"
+     ]
+    }
+   }
+  },
+  {
+   "id": "401910104",
+   "start": "2026-12-15T00:00Z",
+   "state": "pre",
+   "home": {
+    "abbr": "CHA",
+    "name": "Hornets",
+    "full": "Charlotte Hornets",
+    "record": "5-17",
+    "home_rec": "4-8",
+    "road_rec": "1-9"
+   },
+   "away": {
+    "abbr": "TOR",
+    "name": "Raptors",
+    "full": "Toronto Raptors",
+    "record": "10-13",
+    "home_rec": "5-7",
+    "road_rec": "5-6"
+   },
+   "model": {
+    "spread": 2.8,
+    "p_home": 0.412,
+    "parts": {
+     "rating": -5.63,
+     "home_court": 1.44,
+     "rest": 0.39,
+     "injuries": 1.02
+    },
+    "base_margin": -3.8,
+    "inj_raw": 0.85,
+    "inj_scale": 1.2,
+    "total_raw": 219.4,
+    "total": 219.6,
+    "strength": {
+     "home": {
+      "off": -4.0,
+      "def": -0.8,
+      "net": -3.2
+     },
+     "away": {
+      "off": 1.0,
+      "def": -0.3,
+      "net": 1.3
+     }
+    }
+   },
+   "books": {},
+   "markets": {},
+   "probs": {
+    "Kalshi": 0.495,
+    "ESPN BPI": 0.436
+   },
+   "total": null,
+   "h2h": [
+    "Raptors 117\u2013111 over Hornets (Dec 7, 2026)",
+    "Raptors 97\u201396 over Hornets (Jan 7, 2026)",
+    "Hornets 111\u201386 over Raptors (Dec 5, 2025)"
+   ],
+   "links": {},
+   "context": {
+    "spots": {
+     "home": [
+      "3 days off before this game"
+     ],
+     "away": [
+      "3 days off before this game",
+      "Traveled about 660 miles since the last game"
+     ]
+    },
+    "key_out": {
+     "home": [],
+     "away": [
+      {
+       "name": "Trayce Jackson-Davis",
+       "level": "Out",
+       "points": 0.8,
+       "ppg": 3.3,
+       "mpg": 8.7
+      }
+     ]
+    },
+    "ats": [
+     {
+      "team": "TOR",
+      "ats": null
+     },
+     {
+      "team": "CHA",
+      "ats": null
+     }
+    ],
+    "series": "TOR leads series 1-0"
+   },
+   "rest": {
+    "home": 4,
+    "away": 4
+   },
+   "injuries": {
+    "home": [
+     "Kon Knueppel: out (hamstring)"
+    ],
+    "away": [
+     "Kawhi Leonard: out (knee)",
+     "Trayce Jackson-Davis: out (ankle)"
+    ]
+   },
+   "edges": {
+    "home": {
+     "adv": [
+      "Playing at home",
+      "3 days off before this game"
+     ],
+     "dis": [
+      "Weaker team on season margin (-4.8 vs +1.1)",
+      "Averaging -4.7 points margin over last 10"
+     ]
+    },
+    "away": {
+     "adv": [
+      "3 days off before this game",
+      "Stronger team on season margin (+1.1 vs -4.8)"
+     ],
+     "dis": [
+      "Playing on the road"
+     ]
+    }
+   }
+  },
+  {
+   "id": "401910105",
+   "start": "2026-12-15T00:00Z",
+   "state": "pre",
+   "home": {
+    "abbr": "DET",
+    "name": "Pistons",
+    "full": "Detroit Pistons",
+    "record": "15-8",
+    "home_rec": "6-5",
+    "road_rec": "9-3"
+   },
+   "away": {
+    "abbr": "BKN",
+    "name": "Nets",
+    "full": "Brooklyn Nets",
+    "record": "8-15",
+    "home_rec": "2-7",
+    "road_rec": "6-8"
+   },
+   "model": {
+    "spread": -7.9,
+    "p_home": 0.736,
+    "parts": {
+     "rating": 10.79,
+     "home_court": 1.44,
+     "rest": 0.02,
+     "injuries": -4.38
+    },
+    "base_margin": 12.25,
+    "inj_raw": -3.65,
+    "inj_scale": 1.2,
+    "total_raw": 215.6,
+    "total": 215.8,
+    "strength": {
+     "home": {
+      "off": -1.0,
+      "def": -5.7,
+      "net": 4.7
+     },
+     "away": {
+      "off": -1.7,
+      "def": 2.3,
+      "net": -4.0
+     }
+    }
+   },
+   "books": {},
+   "markets": {},
+   "probs": {
+    "Kalshi": 0.714,
+    "ESPN BPI": 0.817
+   },
+   "total": null,
+   "h2h": [
+    "Pistons 110\u201394 over Nets (Oct 30, 2026)",
+    "Pistons 138\u2013100 over Nets (Mar 10, 2026)",
+    "Nets 107\u2013105 over Pistons (Mar 7, 2026)"
+   ],
+   "links": {},
+   "context": {
+    "spots": {
+     "home": [
+      "3 days off before this game"
+     ],
+     "away": [
+      "3 days off before this game"
+     ]
+    },
+    "key_out": {
+     "home": [
+      {
+       "name": "Cade Cunningham",
+       "level": "Out",
+       "points": 4.9,
+       "ppg": 24.2,
+       "mpg": 34.8
+      },
+      {
+       "name": "Paul Reed",
+       "level": "Day-to-day",
+       "points": 0.6,
+       "ppg": 11.3,
+       "mpg": 25.2
+      }
+     ],
+     "away": [
+      {
+       "name": "Nolan Traore",
+       "level": "Out",
+       "points": 1.5,
+       "ppg": 12.9,
+       "mpg": 22.3
+      },
+      {
+       "name": "Moritz Wagner",
+       "level": "Out",
+       "points": 1.4,
+       "ppg": 9.5,
+       "mpg": 17.1
+      }
+     ]
+    },
+    "ats": [
+     {
+      "team": "BKN",
+      "ats": null
+     },
+     {
+      "team": "DET",
+      "ats": null
+     }
+    ],
+    "series": "DET leads series 1-0"
+   },
+   "rest": {
+    "home": 4,
+    "away": 4
+   },
+   "injuries": {
+    "home": [
+     "Jalen Duren: out (ankle)",
+     "Cade Cunningham: out (knee)",
+     "Taurean Prince: out (knee)",
+     "Paul Reed: day-to-day (ankle)",
+     "Javonte Green: day-to-day (groin)"
+    ],
+    "away": [
+     "Moritz Wagner: out (knee)",
+     "Nolan Traore: out (hamstring)",
+     "Grant Nelson: day-to-day (ankle)"
+    ]
+   },
+   "edges": {
+    "home": {
+     "adv": [
+      "Playing at home",
+      "3 days off before this game",
+      "Stronger team on season margin (+3.5 vs -3.4)",
+      "Averaging +5.0 points margin over last 10"
+     ],
+     "dis": [
+      "Short-handed: Jalen Duren, Cade Cunningham, Taurean Prince"
+     ]
+    },
+    "away": {
+     "adv": [
+      "3 days off before this game"
+     ],
+     "dis": [
+      "Playing on the road",
+      "Weaker team on season margin (-3.4 vs +3.5)",
+      "Averaging -4.1 points margin over last 10",
+      "Short-handed: Moritz Wagner, Nolan Traore"
+     ]
+    }
+   }
+  },
+  {
+   "id": "401910106",
+   "start": "2026-12-15T00:00Z",
+   "state": "pre",
+   "home": {
+    "abbr": "ORL",
+    "name": "Magic",
+    "full": "Orlando Magic",
+    "record": "11-11",
+    "home_rec": "1-7",
+    "road_rec": "10-4"
+   },
+   "away": {
+    "abbr": "PHI",
+    "name": "76ers",
+    "full": "Philadelphia 76ers",
+    "record": "18-7",
+    "home_rec": "10-4",
+    "road_rec": "8-3"
+   },
+   "model": {
+    "spread": -2.5,
+    "p_home": 0.58,
+    "parts": {
+     "rating": -0.87,
+     "home_court": 1.44,
+     "rest": 0.51,
+     "injuries": 1.44
+    },
+    "base_margin": 1.08,
+    "inj_raw": 1.2,
+    "inj_scale": 1.2,
+    "total_raw": 215.9,
+    "total": 216.1,
+    "strength": {
+     "home": {
+      "off": -2.8,
+      "def": -3.0,
+      "net": 0.2
+     },
+     "away": {
+      "off": -0.6,
+      "def": -0.4,
+      "net": -0.2
+     }
+    }
+   },
+   "books": {},
+   "markets": {},
+   "probs": {
+    "Kalshi": 0.449,
+    "ESPN BPI": 0.543
+   },
+   "total": null,
+   "h2h": [
+    "76ers 121\u2013116 over Magic (Nov 18, 2026)",
+    "76ers 103\u201391 over Magic (Jan 9, 2026)",
+    "Magic 144\u2013103 over 76ers (Nov 25, 2025)"
+   ],
+   "links": {},
+   "context": {
+    "spots": {
+     "home": [
+      "3 days off before this game"
+     ],
+     "away": [
+      "3 days off before this game",
+      "Traveled about 860 miles since the last game"
+     ]
+    },
+    "key_out": {
+     "home": [],
+     "away": [
+      {
+       "name": "Jaylen Brown",
+       "level": "Out",
+       "points": 3.0,
+       "ppg": 21.4,
+       "mpg": 33.2
+      }
+     ]
+    },
+    "ats": [
+     {
+      "team": "PHI",
+      "ats": null
+     },
+     {
+      "team": "ORL",
+      "ats": null
+     }
+    ],
+    "series": "PHI leads series 1-0"
+   },
+   "rest": {
+    "home": 4,
+    "away": 4
+   },
+   "injuries": {
+    "home": [
+     "Izaiyah Nelson: out (ankle)",
+     "Noah Penda: out (hamstring)",
+     "Jonathan Isaac: out (knee)",
+     "Paolo Banchero: out (ankle)",
+     "Alex Morales: questionable (thumb)"
+    ],
+    "away": [
+     "Dean Wade: out (hamstring)",
+     "Jaylen Brown: out (hamstring)",
+     "Ariel Hukporti: out (achilles)"
+    ]
+   },
+   "edges": {
+    "home": {
+     "adv": [
+      "Playing at home",
+      "3 days off before this game"
+     ],
+     "dis": [
+      "Short-handed: Izaiyah Nelson, Noah Penda, Jonathan Isaac, Paolo Banchero"
+     ]
+    },
+    "away": {
+     "adv": [
+      "3 days off before this game"
+     ],
+     "dis": [
+      "Playing on the road",
+      "Short-handed: Dean Wade, Jaylen Brown, Ariel Hukporti"
+     ]
+    }
+   }
+  },
+  {
+   "id": "401910107",
+   "start": "2026-12-15T00:30Z",
+   "state": "pre",
+   "home": {
+    "abbr": "BOS",
+    "name": "Celtics",
+    "full": "Boston Celtics",
+    "record": "16-8",
+    "home_rec": "7-2",
+    "road_rec": "9-6"
+   },
+   "away": {
+    "abbr": "WSH",
+    "name": "Wizards",
+    "full": "Washington Wizards",
+    "record": "9-15",
+    "home_rec": "4-7",
+    "road_rec": "5-8"
+   },
+   "model": {
+    "spread": -16.6,
+    "p_home": 0.908,
+    "parts": {
+     "rating": 13.71,
+     "home_court": 1.44,
+     "rest": 0.24,
+     "injuries": 1.2
+    },
+    "base_margin": 15.39,
+    "inj_raw": 1.0,
+    "inj_scale": 1.2,
+    "total_raw": 216.2,
+    "total": 216.4,
+    "strength": {
+     "home": {
+      "off": -1.7,
+      "def": -9.0,
+      "net": 7.3
+     },
+     "away": {
+      "off": -1.1,
+      "def": 4.2,
+      "net": -5.2
+     }
+    }
+   },
+   "books": {},
+   "markets": {},
+   "probs": {
+    "Kalshi": 0.698,
+    "ESPN BPI": 0.856
+   },
+   "total": null,
+   "h2h": [
+    "Celtics 131\u2013116 over Wizards (Nov 24, 2026)",
+    "Celtics 111\u2013100 over Wizards (Mar 14, 2026)",
+    "Celtics 146\u2013101 over Wizards (Dec 4, 2025)"
+   ],
+   "links": {},
+   "context": {
+    "spots": {
+     "home": [
+      "2 days off before this game"
+     ],
+     "away": [
+      "3 days off before this game"
+     ]
+    },
+    "key_out": {
+     "home": [],
+     "away": []
+    },
+    "ats": [
+     {
+      "team": "WSH",
+      "ats": null
+     },
+     {
+      "team": "BOS",
+      "ats": null
+     }
+    ],
+    "series": "BOS leads series 1-0"
+   },
+   "rest": {
+    "home": 3,
+    "away": 4
+   },
+   "injuries": {
+    "home": [],
+    "away": [
+     "Tristan Vukcevic: out (hip)",
+     "Justin Champagnie: out (foot)",
+     "Jamir Watkins: out (knee)"
+    ]
+   },
+   "edges": {
+    "home": {
+     "adv": [
+      "Playing at home",
+      "2 days off before this game",
+      "Stronger team on season margin (+5.3 vs -3.7)",
+      "Averaging +5.9 points margin over last 10",
+      "Strong at home (7-2)"
+     ],
+     "dis": []
+    },
+    "away": {
+     "adv": [
+      "3 days off before this game"
+     ],
+     "dis": [
+      "Playing on the road",
+      "Weaker team on season margin (-3.7 vs +5.3)",
+      "Averaging -4.0 points margin over last 10"
+     ]
+    }
+   }
+  },
+  {
+   "id": "401910108",
+   "start": "2026-12-15T01:00Z",
+   "state": "pre",
+   "home": {
+    "abbr": "CHI",
+    "name": "Bulls",
+    "full": "Chicago Bulls",
+    "record": "9-14",
+    "home_rec": "4-8",
+    "road_rec": "5-6"
+   },
+   "away": {
+    "abbr": "MIA",
+    "name": "Heat",
+    "full": "Miami Heat",
+    "record": "15-8",
+    "home_rec": "9-3",
+    "road_rec": "6-5"
+   },
+   "model": {
+    "spread": 6.9,
+    "p_home": 0.292,
+    "parts": {
+     "rating": -7.24,
+     "home_court": 1.44,
+     "rest": 0.12,
+     "injuries": -1.17
+    },
+    "base_margin": -5.68,
+    "inj_raw": -0.98,
+    "inj_scale": 1.2,
+    "total_raw": 236.6,
+    "total": 236.8,
+    "strength": {
+     "home": {
+      "off": 0.6,
+      "def": 4.6,
+      "net": -4.0
+     },
+     "away": {
+      "off": 5.5,
+      "def": 2.5,
+      "net": 3.0
+     }
+    }
+   },
+   "books": {},
+   "markets": {},
+   "probs": {
+    "Kalshi": 0.296,
+    "ESPN BPI": 0.322
+   },
+   "total": null,
+   "h2h": [
+    "Heat 134\u201391 over Bulls (Feb 1, 2026)",
+    "Bulls 125\u2013118 over Heat (Jan 31, 2026)",
+    "Heat 116\u2013113 over Bulls (Jan 29, 2026)"
+   ],
+   "links": {},
+   "context": {
+    "spots": {
+     "home": [
+      "3 days off before this game",
+      "Traveled about 990 miles since the last game"
+     ],
+     "away": [
+      "3 days off before this game",
+      "Traveled about 1,190 miles since the last game"
+     ]
+    },
+    "key_out": {
+     "home": [
+      {
+       "name": "Caleb Wilson",
+       "level": "Out",
+       "points": 1.6,
+       "ppg": 18.9,
+       "mpg": 30.8
+      }
+     ],
+     "away": [
+      {
+       "name": "Pelle Larsson",
+       "level": "Doubtful",
+       "points": 0.6,
+       "ppg": 10.9,
+       "mpg": 27.8
+      }
+     ]
+    },
+    "ats": [
+     {
+      "team": "MIA",
+      "ats": null
+     },
+     {
+      "team": "CHI",
+      "ats": null
+     }
+    ],
+    "series": "Series starts 12/14"
+   },
+   "rest": {
+    "home": 4,
+    "away": 4
+   },
+   "injuries": {
+    "home": [
+     "Caleb Wilson: out (hand)"
+    ],
+    "away": [
+     "Pelle Larsson: doubtful (ankle)"
+    ]
+   },
+   "edges": {
+    "home": {
+     "adv": [
+      "Playing at home",
+      "3 days off before this game"
+     ],
+     "dis": [
+      "Weaker team on season margin (-3.0 vs +2.0)",
+      "Short-handed: Caleb Wilson"
+     ]
+    },
+    "away": {
+     "adv": [
+      "3 days off before this game",
+      "Stronger team on season margin (+2.0 vs -3.0)",
+      "Averaging +6.7 points margin over last 10"
+     ],
+     "dis": [
+      "Playing on the road"
+     ]
+    }
+   }
+  },
+  {
+   "id": "401910109",
+   "start": "2026-12-15T01:00Z",
+   "state": "pre",
+   "home": {
+    "abbr": "DAL",
+    "name": "Mavericks",
+    "full": "Dallas Mavericks",
+    "record": "13-10",
+    "home_rec": "8-5",
+    "road_rec": "5-5"
+   },
+   "away": {
+    "abbr": "MIL",
+    "name": "Bucks",
+    "full": "Milwaukee Bucks",
+    "record": "5-20",
+    "home_rec": "4-10",
+    "road_rec": "1-10"
+   },
+   "model": {
+    "spread": -8.3,
+    "p_home": 0.747,
+    "parts": {
+     "rating": 6.91,
+     "home_court": 1.44,
+     "rest": 0.51,
+     "injuries": -0.55
+    },
+    "base_margin": 8.86,
+    "inj_raw": -0.46,
+    "inj_scale": 1.2,
+    "total_raw": 229.9,
+    "total": 230.1,
+    "strength": {
+     "home": {
+      "off": 1.1,
+      "def": 0.3,
+      "net": 0.8
+     },
+     "away": {
+      "off": -0.2,
+      "def": 5.2,
+      "net": -5.4
+     }
+    }
+   },
+   "books": {},
+   "markets": {},
+   "probs": {
+    "Kalshi": 0.766,
+    "ESPN BPI": 0.817
+   },
+   "total": null,
+   "h2h": [
+    "Bucks 123\u201399 over Mavericks (Mar 31, 2026)",
+    "Bucks 116\u2013114 over Mavericks (Nov 10, 2025)"
+   ],
+   "links": {},
+   "context": {
+    "spots": {
+     "home": [
+      "3 days off before this game"
+     ],
+     "away": [
+      "3 days off before this game",
+      "Traveled about 860 miles since the last game"
+     ]
+    },
+    "key_out": {
+     "home": [],
+     "away": [
+      {
+       "name": "Kyle Kuzma",
+       "level": "Out",
+       "points": 0.9,
+       "ppg": 12.7,
+       "mpg": 27.4
+      }
+     ]
+    },
+    "ats": [
+     {
+      "team": "MIL",
+      "ats": null
+     },
+     {
+      "team": "DAL",
+      "ats": null
+     }
+    ],
+    "series": "Series starts 12/14"
+   },
+   "rest": {
+    "home": 4,
+    "away": 4
+   },
+   "injuries": {
+    "home": [
+     "Dereck Lively II: out (foot)",
+     "Tarik Biberovic: out (heel)",
+     "Sergio de Larrea: out (knee)"
+    ],
+    "away": [
+     "Kyle Kuzma: out (groin)",
+     "Myles Turner: out (knee)",
+     "Gary Trent Jr.: questionable (groin)"
+    ]
+   },
+   "edges": {
+    "home": {
+     "adv": [
+      "Playing at home",
+      "3 days off before this game",
+      "Stronger team on season margin (+0.6 vs -5.7)"
+     ],
+     "dis": [
+      "Short-handed: Dereck Lively II, Tarik Biberovic, Sergio de Larrea"
+     ]
+    },
+    "away": {
+     "adv": [
+      "3 days off before this game"
+     ],
+     "dis": [
+      "Playing on the road",
+      "Weaker team on season margin (-5.7 vs +0.6)",
+      "Averaging -4.2 points margin over last 10",
+      "Struggles on the road (1-10)"
+     ]
+    }
+   }
+  },
+  {
+   "id": "401910110",
+   "start": "2026-12-15T01:00Z",
+   "state": "pre",
+   "home": {
+    "abbr": "MEM",
+    "name": "Grizzlies",
+    "full": "Memphis Grizzlies",
+    "record": "16-9",
+    "home_rec": "5-6",
+    "road_rec": "11-3"
+   },
+   "away": {
+    "abbr": "GS",
+    "name": "Warriors",
+    "full": "Golden State Warriors",
+    "record": "13-10",
+    "home_rec": "10-2",
+    "road_rec": "3-8"
+   },
+   "model": {
+    "spread": 0.4,
+    "p_home": 0.488,
+    "parts": {
+     "rating": 2.5,
+     "home_court": 1.44,
+     "rest": 1.07,
+     "injuries": -5.39
+    },
+    "base_margin": 5.01,
+    "inj_raw": -4.49,
+    "inj_scale": 1.2,
+    "total_raw": 218.0,
+    "total": 218.2,
+    "strength": {
+     "home": {
+      "off": -0.8,
+      "def": -2.7,
+      "net": 1.9
+     },
+     "away": {
+      "off": -0.2,
+      "def": -0.1,
+      "net": -0.1
+     }
+    }
+   },
+   "books": {},
+   "markets": {},
+   "probs": {
+    "Kalshi": 0.51,
+    "ESPN BPI": 0.58
+   },
+   "total": null,
+   "h2h": [
+    "Grizzlies 126\u201398 over Warriors (Nov 19, 2026)",
+    "Grizzlies 111\u2013108 over Warriors (Oct 23, 2026)",
+    "Warriors 133\u2013112 over Grizzlies (Feb 25, 2026)"
+   ],
+   "links": {},
+   "context": {
+    "spots": {
+     "home": [
+      "5 days off before this game"
+     ],
+     "away": [
+      "3 days off before this game",
+      "Traveled about 1,800 miles since the last game"
+     ]
+    },
+    "key_out": {
+     "home": [
+      {
+       "name": "Ty Jerome",
+       "level": "Out",
+       "points": 3.5,
+       "ppg": 21.9,
+       "mpg": 29.2
+      },
+      {
+       "name": "Cameron Boozer",
+       "level": "Out",
+       "points": 3.0,
+       "ppg": 16.6,
+       "mpg": 30.9
+      }
+     ],
+     "away": [
+      {
+       "name": "Charles Bassey",
+       "level": "Questionable",
+       "points": 0.6,
+       "ppg": 9.7,
+       "mpg": 17.2
+      }
+     ]
+    },
+    "ats": [
+     {
+      "team": "GS",
+      "ats": null
+     },
+     {
+      "team": "MEM",
+      "ats": null
+     }
+    ],
+    "series": "MEM leads series 2-0"
+   },
+   "rest": {
+    "home": 6,
+    "away": 4
+   },
+   "injuries": {
+    "home": [
+     "Ty Jerome: out (hamstring)",
+     "Cameron Boozer: out (ankle)",
+     "GG Jackson: out (foot)",
+     "Richie Saunders: out (knee)"
+    ],
+    "away": [
+     "Moses Moody: out (knee)",
+     "Jimmy Butler III: out (knee)",
+     "Kristaps Porzingis: out (illness)",
+     "De'Anthony Melton: questionable (back)",
+     "Charles Bassey: questionable (quadriceps)",
+     "Draymond Green: questionable (neck)"
+    ]
+   },
+   "edges": {
+    "home": {
+     "adv": [
+      "Playing at home",
+      "5 days off before this game",
+      "Stronger team on season margin (+3.6 vs -0.4)"
+     ],
+     "dis": [
+      "Short-handed: Ty Jerome, Cameron Boozer, GG Jackson, Richie Saunders"
+     ]
+    },
+    "away": {
+     "adv": [
+      "3 days off before this game"
+     ],
+     "dis": [
+      "Playing on the road",
+      "Weaker team on season margin (-0.4 vs +3.6)",
+      "Averaging -4.9 points margin over last 10",
+      "Short-handed: Moses Moody, Jimmy Butler III, Kristaps Porzingis",
+      "Struggles on the road (3-8)"
+     ]
+    }
+   }
+  },
+  {
+   "id": "401910111",
+   "start": "2026-12-15T01:30Z",
+   "state": "pre",
+   "home": {
+    "abbr": "HOU",
+    "name": "Rockets",
+    "full": "Houston Rockets",
+    "record": "19-5",
+    "home_rec": "13-1",
+    "road_rec": "6-4"
+   },
+   "away": {
+    "abbr": "NY",
+    "name": "Knicks",
+    "full": "New York Knicks",
+    "record": "13-11",
+    "home_rec": "7-6",
+    "road_rec": "6-5"
+   },
+   "model": {
+    "spread": -7.1,
+    "p_home": 0.715,
+    "parts": {
+     "rating": 5.19,
+     "home_court": 1.44,
+     "rest": -0.27,
+     "injuries": 0.73
+    },
+    "base_margin": 6.36,
+    "inj_raw": 0.61,
+    "inj_scale": 1.2,
+    "total_raw": 220.1,
+    "total": 220.3,
+    "strength": {
+     "home": {
+      "off": 4.3,
+      "def": -2.5,
+      "net": 6.8
+     },
+     "away": {
+      "off": -2.1,
+      "def": -3.5,
+      "net": 1.4
+     }
+    }
+   },
+   "books": {},
+   "markets": {},
+   "probs": {
+    "Kalshi": 0.617,
+    "ESPN BPI": 0.613
+   },
+   "total": null,
+   "h2h": [
+    "Rockets 111\u201394 over Knicks (Mar 31, 2026)",
+    "Knicks 108\u2013106 over Rockets (Feb 21, 2026)"
+   ],
+   "links": {},
+   "context": {
+    "spots": {
+     "home": [
+      "3 days off before this game",
+      "Traveled about 1,380 miles since the last game"
+     ],
+     "away": [
+      "3 days off before this game",
+      "Traveled about 930 miles since the last game"
+     ]
+    },
+    "key_out": {
+     "home": [],
+     "away": [
+      {
+       "name": "OG Anunoby",
+       "level": "Questionable",
+       "points": 0.5,
+       "ppg": 16.2,
+       "mpg": 34.1
+      }
+     ]
+    },
+    "ats": [
+     {
+      "team": "NY",
+      "ats": null
+     },
+     {
+      "team": "HOU",
+      "ats": null
+     }
+    ],
+    "series": "Series starts 12/14"
+   },
+   "rest": {
+    "home": 4,
+    "away": 4
+   },
+   "injuries": {
+    "home": [],
+    "away": [
+     "Miles McBride: out (groin)",
+     "Jordan Clarkson: out (foot)",
+     "OG Anunoby: questionable (hamstring)"
+    ]
+   },
+   "edges": {
+    "home": {
+     "adv": [
+      "Playing at home",
+      "3 days off before this game",
+      "Stronger team on season margin (+6.1 vs +1.7)",
+      "Averaging +8.5 points margin over last 10",
+      "Strong at home (13-1)"
+     ],
+     "dis": []
+    },
+    "away": {
+     "adv": [
+      "3 days off before this game"
+     ],
+     "dis": [
+      "Playing on the road",
+      "Weaker team on season margin (+1.7 vs +6.1)"
+     ]
+    }
+   }
+  },
+  {
+   "id": "401910112",
+   "start": "2026-12-15T02:00Z",
+   "state": "pre",
+   "home": {
+    "abbr": "PHX",
+    "name": "Suns",
+    "full": "Phoenix Suns",
+    "record": "10-13",
+    "home_rec": "6-7",
+    "road_rec": "4-6"
+   },
+   "away": {
+    "abbr": "ATL",
+    "name": "Hawks",
+    "full": "Atlanta Hawks",
+    "record": "14-9",
+    "home_rec": "6-5",
+    "road_rec": "8-4"
+   },
+   "model": {
+    "spread": -0.1,
+    "p_home": 0.503,
+    "parts": {
+     "rating": -3.54,
+     "home_court": 1.44,
+     "rest": 0.95,
+     "injuries": 1.24
+    },
+    "base_margin": -1.15,
+    "inj_raw": 1.03,
+    "inj_scale": 1.2,
+    "total_raw": 221.6,
+    "total": 221.8,
+    "strength": {
+     "home": {
+      "off": -1.5,
+      "def": -0.0,
+      "net": -1.5
+     },
+     "away": {
+      "off": 0.9,
+      "def": -1.3,
+      "net": 2.2
+     }
+    }
+   },
+   "books": {},
+   "markets": {},
+   "probs": {
+    "Kalshi": 0.477,
+    "ESPN BPI": 0.429
+   },
+   "total": null,
+   "h2h": [
+    "Hawks 110\u2013103 over Suns (Jan 23, 2026)",
+    "Hawks 124\u2013122 over Suns (Nov 16, 2025)"
+   ],
+   "links": {},
+   "context": {
+    "spots": {
+     "home": [
+      "3 days off before this game"
+     ],
+     "away": [
+      "5 days off before this game",
+      "Traveled about 1,590 miles since the last game"
+     ]
+    },
+    "key_out": {
+     "home": [],
+     "away": [
+      {
+       "name": "CJ McCollum",
+       "level": "Out",
+       "points": 0.8,
+       "ppg": 14.5,
+       "mpg": 26.4
+      }
+     ]
+    },
+    "ats": [
+     {
+      "team": "ATL",
+      "ats": null
+     },
+     {
+      "team": "PHX",
+      "ats": null
+     }
+    ],
+    "series": "Series starts 12/14"
+   },
+   "rest": {
+    "home": 4,
+    "away": 6
+   },
+   "injuries": {
+    "home": [
+     "Mark Williams: out (shoulder)",
+     "Luke Kennard: doubtful (back)"
+    ],
+    "away": [
+     "Mouhamed Gueye: out (foot)",
+     "Luguentz Dort: out (shoulder)",
+     "Asa Newell: out (toe)",
+     "CJ McCollum: out (calf)",
+     "Henri Veesaar: out (knee)"
+    ]
+   },
+   "edges": {
+    "home": {
+     "adv": [
+      "Playing at home",
+      "3 days off before this game"
+     ],
+     "dis": [
+      "Weaker team on season margin (-1.4 vs +1.9)"
+     ]
+    },
+    "away": {
+     "adv": [
+      "5 days off before this game",
+      "Stronger team on season margin (+1.9 vs -1.4)",
+      "Averaging +4.3 points margin over last 10"
+     ],
+     "dis": [
+      "Playing on the road",
+      "Short-handed: Mouhamed Gueye, Luguentz Dort, Asa Newell, CJ McCollum, Henri Veesaar"
+     ]
+    }
+   }
+  },
+  {
+   "id": "401910113",
+   "start": "2026-12-15T02:00Z",
+   "state": "pre",
+   "home": {
+    "abbr": "UTAH",
+    "name": "Jazz",
+    "full": "Utah Jazz",
+    "record": "7-18",
+    "home_rec": "3-10",
+    "road_rec": "4-8"
+   },
+   "away": {
+    "abbr": "MIN",
+    "name": "Timberwolves",
+    "full": "Minnesota Timberwolves",
+    "record": "18-7",
+    "home_rec": "10-4",
+    "road_rec": "8-3"
+   },
+   "model": {
+    "spread": 5.0,
+    "p_home": 0.344,
+    "parts": {
+     "rating": -8.98,
+     "home_court": 1.44,
+     "rest": -0.03,
+     "injuries": 2.54
+    },
+    "base_margin": -7.57,
+    "inj_raw": 2.12,
+    "inj_scale": 1.2,
+    "total_raw": 223.8,
+    "total": 224.0,
+    "strength": {
+     "home": {
+      "off": 0.2,
+      "def": 2.4,
+      "net": -2.1
+     },
+     "away": {
+      "off": 1.2,
+      "def": -2.9,
+      "net": 4.1
+     }
+    }
+   },
+   "books": {},
+   "markets": {},
+   "probs": {
+    "Kalshi": 0.299,
+    "ESPN BPI": 0.367
+   },
+   "total": null,
+   "h2h": [
+    "Timberwolves 115\u2013100 over Jazz (Nov 8, 2026)",
+    "Timberwolves 147\u2013111 over Jazz (Mar 18, 2026)",
+    "Jazz 127\u2013122 over Timberwolves (Jan 20, 2026)"
+   ],
+   "links": {},
+   "context": {
+    "spots": {
+     "home": [
+      "3 days off before this game"
+     ],
+     "away": [
+      "3 days off before this game"
+     ]
+    },
+    "key_out": {
+     "home": [
+      {
+       "name": "Jusuf Nurkic",
+       "level": "Questionable",
+       "points": 0.8,
+       "ppg": 7.2,
+       "mpg": 20.5
+      }
+     ],
+     "away": [
+      {
+       "name": "LaMelo Ball",
+       "level": "Out",
+       "points": 2.2,
+       "ppg": 17.3,
+       "mpg": 28.4
+      }
+     ]
+    },
+    "ats": [
+     {
+      "team": "MIN",
+      "ats": null
+     },
+     {
+      "team": "UTAH",
+      "ats": null
+     }
+    ],
+    "series": "MIN leads series 1-0"
+   },
+   "rest": {
+    "home": 4,
+    "away": 4
+   },
+   "injuries": {
+    "home": [
+     "Svi Mykhailiuk: out (calf)",
+     "Jaren Jackson Jr.: out (knee)",
+     "Josh Green: out (ankle)",
+     "Jusuf Nurkic: questionable (illness)"
+    ],
+    "away": [
+     "Jaylen Clark: out (hamstring)",
+     "LaMelo Ball: out (ankle)",
+     "Donte DiVincenzo: out (achilles)",
+     "Anthony Edwards: out (knee)",
+     "Joan Beringer: questionable (knee)"
+    ]
+   },
+   "edges": {
+    "home": {
+     "adv": [
+      "Playing at home",
+      "3 days off before this game"
+     ],
+     "dis": [
+      "Weaker team on season margin (-2.7 vs +5.5)"
+     ]
+    },
+    "away": {
+     "adv": [
+      "3 days off before this game",
+      "Stronger team on season margin (+5.5 vs -2.7)",
+      "Averaging +6.1 points margin over last 10"
+     ],
+     "dis": [
+      "Playing on the road",
+      "Short-handed: Jaylen Clark, LaMelo Ball, Donte DiVincenzo, Anthony Edwards"
+     ]
+    }
+   }
+  },
+  {
+   "id": "401910114",
+   "start": "2026-12-15T03:00Z",
+   "state": "pre",
+   "home": {
+    "abbr": "LAL",
+    "name": "Lakers",
+    "full": "Los Angeles Lakers",
+    "record": "18-6",
+    "home_rec": "8-3",
+    "road_rec": "10-3"
+   },
+   "away": {
+    "abbr": "NO",
+    "name": "Pelicans",
+    "full": "New Orleans Pelicans",
+    "record": "7-18",
+    "home_rec": "4-10",
+    "road_rec": "3-8"
+   },
+   "model": {
+    "spread": -9.2,
+    "p_home": 0.77,
+    "parts": {
+     "rating": 8.99,
+     "home_court": 1.44,
+     "rest": 1.46,
+     "injuries": -2.65
+    },
+    "base_margin": 11.89,
+    "inj_raw": -2.21,
+    "inj_scale": 1.2,
+    "total_raw": 231.9,
+    "total": 232.1,
+    "strength": {
+     "home": {
+      "off": 2.1,
+      "def": -0.7,
+      "net": 2.8
+     },
+     "away": {
+      "off": 1.1,
+      "def": 6.0,
+      "net": -4.9
+     }
+    }
+   },
+   "books": {},
+   "markets": {},
+   "probs": {
+    "Kalshi": 0.779,
+    "ESPN BPI": 0.807
+   },
+   "total": null,
+   "h2h": [
+    "Lakers 129\u2013123 over Pelicans (Dec 2, 2026)",
+    "Lakers 110\u2013101 over Pelicans (Mar 3, 2026)",
+    "Lakers 111\u2013103 over Pelicans (Jan 6, 2026)"
+   ],
+   "links": {},
+   "context": {
+    "spots": {
+     "home": [
+      "3 days off before this game"
+     ],
+     "away": [
+      "3 days off before this game",
+      "Traveled about 2,450 miles since the last game"
+     ]
+    },
+    "key_out": {
+     "home": [
+      {
+       "name": "Luka Doncic",
+       "level": "Day-to-day",
+       "points": 2.4,
+       "ppg": 35.9,
+       "mpg": 36.5
+      }
+     ],
+     "away": []
+    },
+    "ats": [
+     {
+      "team": "NO",
+      "ats": null
+     },
+     {
+      "team": "LAL",
+      "ats": null
+     }
+    ],
+    "series": "LAL lead series 1-0"
+   },
+   "rest": {
+    "home": 4,
+    "away": 4
+   },
+   "injuries": {
+    "home": [
+     "Luka Doncic: day-to-day (calf)"
+    ],
+    "away": [
+     "Karlo Matkovic: out (achilles)",
+     "Bennedict Mathurin: out (foot)",
+     "Julian Reese: day-to-day (knee)"
+    ]
+   },
+   "edges": {
+    "home": {
+     "adv": [
+      "Playing at home",
+      "3 days off before this game",
+      "Stronger team on season margin (+3.1 vs -4.1)",
+      "Strong at home (8-3)"
+     ],
+     "dis": [
+      "Short-handed"
+     ]
+    },
+    "away": {
+     "adv": [
+      "3 days off before this game",
+      "Healthier than the opponent"
+     ],
+     "dis": [
+      "Playing on the road",
+      "Weaker team on season margin (-4.1 vs +3.1)",
+      "Averaging -5.2 points margin over last 10",
+      "Struggles on the road (3-8)"
+     ]
+    }
+   }
+  }
+ ]
+}
